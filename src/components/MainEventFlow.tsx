@@ -169,23 +169,14 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
         </div>
       )}
 
-      {/* Christmas Wallpaper Background (Golden Ribbons & Festive Ornaments Pattern) */}
-      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-        {/* Soft Warm Cream Base */}
-        <div className="absolute inset-0 bg-[#FAF7F0]" />
-
-        {/* Golden Christmas Pattern Wallpaper from User (Direct GPU rendering, no blend-mode penalty) */}
-        <div
-          className="absolute inset-0 bg-repeat bg-top opacity-85 transition-opacity duration-700 pointer-events-none"
-          style={{
-            backgroundImage: "url('/assets/event-bg.jpg')",
-            backgroundSize: "440px auto",
-          }}
-        />
-
-        {/* Soft Warm Radial Vignette to keep text, cards & gift box 100% crisp and readable without washing out pattern */}
-        <div className="absolute inset-0 bg-radial from-white/35 via-white/15 to-amber-950/15 pointer-events-none" />
-      </div>
+      {/* Single Unified Christmas Wallpaper Background (Zero-layering GPU optimization) */}
+      <div
+        className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-[#FAF7F0] bg-repeat bg-top"
+        style={{
+          backgroundImage: "url('/assets/event-bg.jpg')",
+          backgroundSize: "440px auto",
+        }}
+      />
 
       {/* Gentle Snowfall Background - active only when in event hub */}
       {step === "event" && <SnowEffect />}
@@ -201,17 +192,6 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
 
         {/* Twinkling Christmas Lights Garland (Active in Event View) */}
         {step === "event" && <FairyLights />}
-
-        {/* Flying Santa Sleigh across upper sky */}
-        {step === "event" && (
-          <div className="w-full overflow-hidden pointer-events-none relative h-0 z-10" aria-hidden="true">
-            <div className="animate-sleigh inline-flex items-center gap-1 text-xl sm:text-2xl opacity-75 select-none whitespace-nowrap pt-2">
-              <span>✨</span>
-              <span>🛷🎅</span>
-              <span>🦌🦌</span>
-            </div>
-          </div>
-        )}
 
         {/* ========================================================================= */}
         {/* SCREEN 1: BƯU THIẾP GIÁNG SINH (POSTCARD) — MỞ MODAL RA KHI VÀO TRANG, KHÔNG CÓ NÚT TẮT */}
@@ -237,13 +217,13 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
             {/* Main Hero Header */}
             <header className="pt-8 sm:pt-12 pb-4 text-center px-3 sm:px-4 relative z-20 max-w-4xl mx-auto w-full">
               <span
-                className="hidden lg:block absolute left-2 top-14 text-3xl opacity-70 animate-float-slow select-none pointer-events-none"
+                className="hidden lg:block absolute left-2 top-14 text-3xl opacity-70 select-none pointer-events-none"
                 aria-hidden="true"
               >
                 🎄
               </span>
               <span
-                className="hidden lg:block absolute right-2 top-20 text-3xl opacity-70 animate-float-reverse select-none pointer-events-none"
+                className="hidden lg:block absolute right-2 top-20 text-3xl opacity-70 select-none pointer-events-none"
                 aria-hidden="true"
               >
                 🔔
@@ -258,7 +238,7 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
                 <span className="text-base shrink-0">✨</span>
               </div>
 
-              <h1 className="text-2xl min-[380px]:text-3xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-rose-500 to-emerald-700 animate-gradient-flow drop-shadow-xs leading-tight sm:leading-tight mb-4 break-words">
+              <h1 className="text-2xl min-[380px]:text-3xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-rose-600 to-emerald-700 leading-tight sm:leading-tight mb-4 break-words">
                 MÙA NOEL NÀY, BẠN LÀ SANTA CỦA AI?
               </h1>
 
@@ -277,10 +257,10 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
               <RevealOnScroll delay={80}>
                 <div className="bg-white border-2 border-red-500/35 rounded-3xl p-4 sm:p-9 shadow-[0_20px_50px_rgba(0,0,0,0.08)] relative overflow-hidden">
                   {/* Decorative Sparkles */}
-                  <div className="absolute top-3 left-4 text-2xl select-none animate-float-slow">✨</div>
-                  <div className="absolute top-3 right-4 text-2xl select-none animate-float-reverse">❄️</div>
+                  <div className="absolute top-3 left-4 text-2xl select-none">✨</div>
+                  <div className="absolute top-3 right-4 text-2xl select-none">❄️</div>
 
-                  {/* 3D Hopping Festive Gift Box Hero */}
+                  {/* 3D Festive Gift Box Hero */}
                   <div
                     onClick={() => {
                       playChristmasChime();
@@ -292,10 +272,10 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
                       });
                       setIsModalOpen(true);
                     }}
-                    className="inline-block relative cursor-pointer select-none transition-transform duration-300 animate-gift-hop hover:scale-110 active:scale-95 my-3"
+                    className="inline-block relative cursor-pointer select-none transition-transform duration-300 hover:scale-105 active:scale-95 my-3"
                     title="Chạm nhẹ để mở thẻ nhiệm vụ!"
                   >
-                    <div className="absolute inset-0 bg-red-400/30 rounded-full blur-2xl -z-10" />
+                    <div className="absolute inset-0 bg-red-500/15 rounded-full -z-10" />
                     <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-br from-red-500 via-rose-600 to-red-800 shadow-[0_18px_36px_rgba(220,38,38,0.4)] border-3 border-amber-300 flex items-center justify-center relative">
                       <div className="absolute inset-y-0 w-7 sm:w-8 bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-500 shadow-sm" />
                       <div className="absolute inset-x-0 h-7 sm:h-8 bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 shadow-sm" />

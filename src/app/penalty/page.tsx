@@ -544,9 +544,9 @@ export default function PenaltyPage() {
         {/* Title Heading */}
         <div className="text-center mb-6 sm:mb-8">
           <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-500 text-xs font-black tracking-widest uppercase mb-2 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 animate-spin" />
+            <Sparkles className="w-3.5 h-3.5" />
             <span>GAME SHOW GIÁNG SINH • GLOBAL SAFE</span>
-            <Sparkles className="w-3.5 h-3.5 animate-spin" />
+            <Sparkles className="w-3.5 h-3.5" />
           </div>
 
           <h1

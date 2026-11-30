@@ -64,7 +64,7 @@ export default function RulesSection({ customRules, className = "" }: RulesSecti
 
         <div className="flex items-center gap-3 mb-6">
           <div className="p-3 bg-red-100 border border-red-300 rounded-2xl text-red-600 shadow-sm">
-            <Gift className="w-7 h-7 animate-bounce" />
+            <Gift className="w-7 h-7" />
           </div>
           <div>
             <h2 className="text-2xl sm:text-3xl font-holiday font-bold text-red-800 drop-shadow-sm">Thể Lệ Cuộc Chơi Secret Santa 🎅</h2>

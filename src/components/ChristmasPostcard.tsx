@@ -339,7 +339,7 @@ export default function ChristmasPostcard({
                   <div>
                     <h1 className="font-script font-bold text-4xl sm:text-6xl text-[#1e3a8a] drop-shadow-xs leading-none tracking-wide inline-flex items-center gap-2">
                       <span>Merry Christmas</span>
-                      <span className="text-3xl sm:text-4xl filter drop-shadow-xs animate-spin-slow select-none not-italic font-sans">❄️</span>
+                      <span className="text-3xl sm:text-4xl filter drop-shadow-xs select-none not-italic font-sans">❄️</span>
                     </h1>
                     <div className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-red-100/90 border border-red-300 text-red-800 text-xs font-black uppercase tracking-wider">
                       <span>🎄</span>
@@ -351,10 +351,10 @@ export default function ChristmasPostcard({
                 {/* Cute Festive Holiday Illustration Cluster (Gnome, Tree, Santa Mailbox) */}
                 <div className="flex items-center gap-4 my-4 p-3 bg-gradient-to-r from-amber-100/75 via-white/80 to-red-50/65 rounded-2xl border border-amber-300/80 shadow-xs">
                   <div className="flex items-center gap-2 text-3xl sm:text-4xl select-none">
-                    <span className="animate-sway inline-block">🎅</span>
-                    <span className="animate-float-slow inline-block">🎄</span>
+                    <span className="inline-block">🎅</span>
+                    <span className="inline-block">🎄</span>
                     <span className="inline-block">📮</span>
-                    <span className="animate-gift-hop inline-block">🎁</span>
+                    <span className="inline-block">🎁</span>
                   </div>
                   <p className="text-xs sm:text-[13px] text-stone-700 font-medium leading-snug">Bức thư mời tham gia hành trình trao gửi niềm vui bất ngờ dành riêng cho bạn!</p>
                 </div>
