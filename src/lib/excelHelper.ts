@@ -416,17 +416,58 @@ export function parseUsersFromExcelBuffer(data: ArrayBuffer): IUser[] {
   const parsed: IUser[] = [];
 
   rawJson.forEach((row, idx) => {
-    const nameRaw = String(row["Họ và Tên"] || row["Tên"] || row["Name"] || "").trim();
-    const emailRaw = String(row["Email Công Ty"] || row["Email"] || row["Mail"] || "").trim().toLowerCase();
+    const nameRaw = String(
+      row["Họ tên"] ||
+      row["Họ và Tên"] ||
+      row["Họ và tên"] ||
+      row["Tên"] ||
+      row["Name"] ||
+      ""
+    ).trim();
+    const emailRaw = String(
+      row["Email"] ||
+      row["Email Công Ty"] ||
+      row["Email công ty"] ||
+      row["Mail"] ||
+      ""
+    ).trim().toLowerCase();
 
     // Skip empty trailing rows
     if (!nameRaw && !emailRaw) return;
 
-    const digitsOnly = String(row["4 Số Cuối ĐT"] || row["SĐT Cuối"] || row["Phone"] || "0").replace(/\D/g, "");
+    const digitsOnly = String(
+      row["Điện thoại"] ||
+      row["Điện Thoại"] ||
+      row["SĐT"] ||
+      row["Số điện thoại"] ||
+      row["Số Điện Thoại"] ||
+      row["4 Số Cuối ĐT"] ||
+      row["4 số cuối ĐT"] ||
+      row["SĐT Cuối"] ||
+      row["Phone"] ||
+      "0"
+    ).replace(/\D/g, "");
     const phoneLast4 = digitsOnly.slice(-4).padStart(4, "0");
 
-    const department = String(row["Phòng Ban"] || row["Bộ Phận"] || row["Department"] || "Chung").trim();
-    const avatar = normalizeAvatarUrl(String(row["Link Ảnh Avatar"] || row["Ảnh"] || row["Avatar"] || ""));
+    const department = String(
+      row["Phòng ban"] ||
+      row["Phòng Ban"] ||
+      row["Bộ Phận"] ||
+      row["Bộ phận"] ||
+      row["Department"] ||
+      "Chung"
+    ).trim();
+    const avatar = normalizeAvatarUrl(
+      String(
+        row["Link Ảnh Avatar"] ||
+        row["Link ảnh avatar"] ||
+        row["Link Ảnh"] ||
+        row["Link ảnh"] ||
+        row["Ảnh"] ||
+        row["Avatar"] ||
+        ""
+      )
+    );
     const wishlist = String(row["Wishlist Quà"] || row["Wishlist"] || "").trim();
     const bio = String(row["Đôi Nét Bản Thân"] || row["Bio"] || "").trim();
 
