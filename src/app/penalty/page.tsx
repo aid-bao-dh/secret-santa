@@ -47,9 +47,20 @@ const SLICE_COLORS = [
 ];
 
 function parsePenalty(str: string): { name: string; desc: string; emoji: string } {
-  const parts = str.split(/[–\-]/);
-  const name = (parts[0] || str).trim();
-  const desc = parts.slice(1).join("-").trim() || name;
+  let name = str;
+  let desc = str;
+
+  if (str.includes("–")) {
+    const parts = str.split("–");
+    name = (parts[0] || "").trim();
+    desc = parts.slice(1).join("–").trim();
+  } else if (str.includes("-")) {
+    const parts = str.split("-");
+    name = (parts[0] || "").trim();
+    desc = parts.slice(1).join("-").trim();
+  }
+
+  if (!desc) desc = name;
 
   let emoji = "🍻";
   if (/lucky/i.test(name) || /miễn/i.test(desc)) emoji = "🍀";
@@ -140,13 +151,20 @@ export default function PenaltyPage() {
   const currentAngleRef = useRef(0);
   const lastTickSliceRef = useRef(-1);
 
-  // Load penalties from backend settings
+  // Load penalties from backend settings (auto-fallback if legacy format)
   useEffect(() => {
     fetch("/api/admin/settings")
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.settings?.penalties?.length > 0) {
-          setPenalties(data.settings.penalties);
+          const isLegacy = data.settings.penalties.some((p: string) =>
+            /hát một bài|nước ngọt|ông già noel chụp|3 thứ tiếng|người nhận quà/i.test(p)
+          );
+          if (isLegacy) {
+            setPenalties(DEFAULT_PENALTIES);
+          } else {
+            setPenalties(data.settings.penalties);
+          }
         }
       })
       .catch(() => {});
@@ -267,25 +285,61 @@ export default function PenaltyPage() {
         ctx.lineWidth = isFullscreen ? 3 : 2;
         ctx.stroke();
 
-        // Slice Text
+        // Slice Text (Always upright, never upside-down)
+        const midAngle = sliceAngle + arc / 2;
+        const normAngle = ((midAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const isLeft = normAngle > Math.PI / 2 && normAngle < (3 * Math.PI) / 2;
+
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(sliceAngle + arc / 2);
-        ctx.textAlign = "right";
 
-        // Title (Option Name)
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = isFullscreen ? "900 15px system-ui, sans-serif" : "900 12px system-ui, sans-serif";
-        ctx.shadowColor = "rgba(0,0,0,0.85)";
-        ctx.shadowBlur = 4;
-        ctx.fillText(`${emoji} ${name}`, radius - 20, isFullscreen ? -3 : -2);
+        // Max text width to prevent reaching the center hub
+        const maxTextW = radius - (isFullscreen ? 65 : 48);
 
-        // Subtitle (Penalty Action)
-        ctx.fillStyle = "#FDE047";
-        ctx.font = isFullscreen ? "bold 12px system-ui, sans-serif" : "bold 9.5px system-ui, sans-serif";
-        ctx.shadowColor = "rgba(0,0,0,0.8)";
-        ctx.shadowBlur = 3;
-        ctx.fillText(desc, radius - 20, isFullscreen ? 16 : 12);
+        // Shorten long desc for the slice display if needed
+        let shortDesc = desc;
+        if (shortDesc.includes(" - ")) {
+          const parts = shortDesc.split(" - ");
+          shortDesc = parts[parts.length - 1].trim();
+        }
+
+        if (!isLeft) {
+          // Right hemisphere: text reads toward rim, perfectly upright
+          ctx.rotate(midAngle);
+          ctx.textAlign = "right";
+
+          // Title (Option Name)
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = isFullscreen ? "900 13.5px system-ui, sans-serif" : "900 11px system-ui, sans-serif";
+          ctx.shadowColor = "rgba(0,0,0,0.95)";
+          ctx.shadowBlur = 4;
+          ctx.fillText(`${emoji} ${name}`, radius - 20, isFullscreen ? -3 : -2, maxTextW);
+
+          // Subtitle (Penalty Action)
+          ctx.fillStyle = "#FDE047";
+          ctx.font = isFullscreen ? "bold 11px system-ui, sans-serif" : "bold 9px system-ui, sans-serif";
+          ctx.shadowColor = "rgba(0,0,0,0.9)";
+          ctx.shadowBlur = 3;
+          ctx.fillText(shortDesc, radius - 20, isFullscreen ? 14 : 11, maxTextW);
+        } else {
+          // Left hemisphere: rotate by PI so text is upright (never inverted or upside-down!)
+          ctx.rotate(midAngle + Math.PI);
+          ctx.textAlign = "left";
+
+          // Title (Option Name)
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = isFullscreen ? "900 13.5px system-ui, sans-serif" : "900 11px system-ui, sans-serif";
+          ctx.shadowColor = "rgba(0,0,0,0.95)";
+          ctx.shadowBlur = 4;
+          ctx.fillText(`${emoji} ${name}`, -(radius - 20), isFullscreen ? -3 : -2, maxTextW);
+
+          // Subtitle (Penalty Action)
+          ctx.fillStyle = "#FDE047";
+          ctx.font = isFullscreen ? "bold 11px system-ui, sans-serif" : "bold 9px system-ui, sans-serif";
+          ctx.shadowColor = "rgba(0,0,0,0.9)";
+          ctx.shadowBlur = 3;
+          ctx.fillText(shortDesc, -(radius - 20), isFullscreen ? 14 : 11, maxTextW);
+        }
 
         ctx.restore();
       }
