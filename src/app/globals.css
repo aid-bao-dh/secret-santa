@@ -35,18 +35,82 @@ body {
   font-family: var(--font-script);
 }
 
-/* Festive Fairy Lights - Zero-animation static glows for 0% GPU load */
+/* Snowflake animation with gentle rotation & drift */
+@keyframes snow {
+  0% {
+    transform: translateY(-5vh) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(105vh) translateX(12px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.snowflake {
+  position: fixed;
+  top: -30px;
+  user-select: none;
+  pointer-events: none;
+  z-index: 10;
+  animation-name: snow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: backwards;
+  will-change: transform;
+}
+
+/* Twinkling Christmas Fairy Lights - Hardware-Accelerated Opacity */
+@keyframes twinkle1 {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes twinkle2 {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes twinkle3 {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes twinkle4 {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.95; }
+}
+
 .bulb-red {
-  box-shadow: 0 0 6px rgba(239, 68, 68, 0.65);
+  box-shadow: 0 0 7px rgba(239, 68, 68, 0.7);
+  animation: twinkle1 1.6s infinite ease-in-out;
+  will-change: opacity;
 }
 .bulb-gold {
-  box-shadow: 0 0 6px rgba(234, 179, 8, 0.65);
+  box-shadow: 0 0 7px rgba(234, 179, 8, 0.7);
+  animation: twinkle2 1.4s infinite ease-in-out;
+  will-change: opacity;
 }
 .bulb-green {
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.65);
+  box-shadow: 0 0 7px rgba(16, 185, 129, 0.7);
+  animation: twinkle3 1.8s infinite ease-in-out;
+  will-change: opacity;
 }
 .bulb-blue {
-  box-shadow: 0 0 6px rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 7px rgba(56, 189, 248, 0.7);
+  animation: twinkle4 1.5s infinite ease-in-out;
+  will-change: opacity;
+}
+
+/* Pause background animations when modal is open */
+body.modal-open .snowflake {
+  animation-play-state: paused !important;
 }
 
 /* 3D Gift Animations */
