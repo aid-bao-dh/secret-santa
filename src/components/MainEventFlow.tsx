@@ -176,15 +176,15 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
 
         {/* Golden Christmas Pattern Wallpaper from User */}
         <div
-          className="absolute inset-0 bg-repeat bg-top opacity-65 mix-blend-multiply transition-opacity duration-700 pointer-events-none"
+          className="absolute inset-0 bg-repeat bg-top opacity-85 mix-blend-multiply transition-opacity duration-700 pointer-events-none"
           style={{
             backgroundImage: "url('/assets/event-bg.jpg')",
             backgroundSize: "440px auto",
           }}
         />
 
-        {/* Soft Warm Radial Vignette to keep text, cards & gift box 100% crisp and readable */}
-        <div className="absolute inset-0 bg-radial from-white/80 via-white/45 to-amber-900/10 pointer-events-none" />
+        {/* Soft Warm Radial Vignette to keep text, cards & gift box 100% crisp and readable without washing out pattern */}
+        <div className="absolute inset-0 bg-radial from-white/35 via-white/15 to-amber-950/15 pointer-events-none" />
       </div>
 
       {/* Gentle Snowfall Background */}

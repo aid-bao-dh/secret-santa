@@ -76,8 +76,8 @@ export default function Navbar({
             </div>
           )}
 
-          {/* Background Christmas Music Player (Active on Event Page) */}
-          {currentUser && <ChristmasMusicPlayer autoPlay={true} />}
+          {/* Background Christmas Music Player (Active by default) */}
+          <ChristmasMusicPlayer autoPlay={true} />
 
           <button
             onClick={handleLetterClick}

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useSyncExternalStore } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Gift, ArrowRight, ShieldCheck, HeartHandshake, AlertTriangle, Mail, Lock, ShieldAlert, Eye, EyeOff } from "lucide-react";
 import { playJingleBellsMelody, fireGrandConfetti, playSuspenseWarningSound, playUnsealSound } from "./WelcomeLetter";
+import { startSuspenseWarning, stopSuspenseWarning } from "@/lib/suspenseAudio";
 import { RevealData } from "./UnboxForm";
 
 const emptySubscribe = () => () => {};
@@ -41,17 +42,33 @@ export default function ChristmasPostcard({
   const [isEnteringEvent, setIsEnteringEvent] = useState(false);
   const [isEnvelopeOpened, setIsEnvelopeOpened] = useState(currentUser ? true : false);
   const [isTearingEnvelope, setIsTearingEnvelope] = useState(false);
+  const isProceedingRef = useRef(false);
 
   useEffect(() => {
-    if (!showWarningModal) return;
+    if (!showWarningModal) {
+      if (!isProceedingRef.current) {
+        stopSuspenseWarning(true);
+      }
+      return;
+    }
+
+    isProceedingRef.current = false;
+    startSuspenseWarning();
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        stopSuspenseWarning(true);
         setShowWarningModal(false);
         setPendingData(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      if (!isProceedingRef.current) {
+        stopSuspenseWarning(true);
+      }
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [showWarningModal]);
 
   const isMounted = useSyncExternalStore(
@@ -122,6 +139,8 @@ export default function ChristmasPostcard({
 
   const handleConfirmAndProceed = () => {
     if (!pendingData) return;
+    isProceedingRef.current = true;
+    stopSuspenseWarning(false);
     setShowWarningModal(false);
     setIsEnteringEvent(true);
     playUnsealSound();
@@ -129,6 +148,11 @@ export default function ChristmasPostcard({
     setTimeout(() => {
       playJingleBellsMelody();
       onSuccess?.(pendingData);
+      setTimeout(() => {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("resume-christmas-bgm"));
+        }
+      }, 2500);
     }, 950);
   };
 

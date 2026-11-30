@@ -14,45 +14,68 @@ export default function ChristmasMusicPlayer({
 }: ChristmasMusicPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const userMutedRef = useRef(false);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    audio.volume = 0.35; // Gentle festive background volume
+    audio.volume = 0.32; // Cozy festive background music level
 
-    // Attempt autoplay
-    if (autoPlay) {
+    // 1. Attempt initial autoplay
+    if (autoPlay && !userMutedRef.current) {
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise
           .then(() => {
             setIsPlaying(true);
-            setHasInteracted(true);
           })
           .catch(() => {
-            // Autoplay blocked by browser policy: listen for first user click anywhere
-            const handleFirstInteraction = () => {
-              if (audioRef.current && !audioRef.current.paused) return;
-              audioRef.current
-                ?.play()
-                .then(() => {
-                  setIsPlaying(true);
-                  setHasInteracted(true);
-                })
-                .catch(() => {});
-              window.removeEventListener("pointerdown", handleFirstInteraction);
-              window.removeEventListener("keydown", handleFirstInteraction);
+            // Autoplay blocked by browser policy: play on very first user click / touch / key anywhere
+            const startOnInteraction = () => {
+              if (userMutedRef.current) return;
+              if (audioRef.current && audioRef.current.paused) {
+                audioRef.current
+                  .play()
+                  .then(() => setIsPlaying(true))
+                  .catch(() => {});
+              }
+              window.removeEventListener("pointerdown", startOnInteraction);
+              window.removeEventListener("keydown", startOnInteraction);
+              window.removeEventListener("touchstart", startOnInteraction);
             };
 
-            window.addEventListener("pointerdown", handleFirstInteraction, { once: true });
-            window.addEventListener("keydown", handleFirstInteraction, { once: true });
+            window.addEventListener("pointerdown", startOnInteraction, { once: true });
+            window.addEventListener("keydown", startOnInteraction, { once: true });
+            window.addEventListener("touchstart", startOnInteraction, { once: true });
           });
       }
     }
 
+    // 2. Global pause / resume event listeners (for Warning Modal & other events)
+    const handlePauseEvent = () => {
+      if (audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    };
+
+    const handleResumeEvent = () => {
+      if (userMutedRef.current) return;
+      if (audioRef.current && audioRef.current.paused) {
+        audioRef.current
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch(() => {});
+      }
+    };
+
+    window.addEventListener("pause-christmas-bgm", handlePauseEvent);
+    window.addEventListener("resume-christmas-bgm", handleResumeEvent);
+
     return () => {
+      window.removeEventListener("pause-christmas-bgm", handlePauseEvent);
+      window.removeEventListener("resume-christmas-bgm", handleResumeEvent);
       if (audio) {
         audio.pause();
       }
@@ -66,12 +89,13 @@ export default function ChristmasMusicPlayer({
     if (isPlaying) {
       audio.pause();
       setIsPlaying(false);
+      userMutedRef.current = true;
     } else {
+      userMutedRef.current = false;
       audio
         .play()
         .then(() => {
           setIsPlaying(true);
-          setHasInteracted(true);
         })
         .catch((err) => {
           console.warn("Audio play blocked:", err);
