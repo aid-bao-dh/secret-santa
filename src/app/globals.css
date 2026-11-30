@@ -42,25 +42,21 @@ body {
   font-family: var(--font-script);
 }
 
-/* Snowflake animation with gentle wind drift */
+/* Snowflake animation with gentle wind drift - Hardware-Accelerated */
 @keyframes snow {
   0% {
     transform: translateY(-5vh) translateX(0px) rotate(0deg);
     opacity: 0;
   }
-  10% {
-    opacity: 0.9;
+  15% {
+    opacity: 0.85;
   }
-  35% {
-    transform: translateY(35vh) translateX(22px) rotate(120deg);
-  }
-  70% {
-    transform: translateY(70vh) translateX(-18px) rotate(240deg);
+  85% {
     opacity: 0.75;
   }
   100% {
-    transform: translateY(105vh) translateX(12px) rotate(360deg);
-    opacity: 0.1;
+    transform: translateY(105vh) translateX(15px) rotate(360deg);
+    opacity: 0;
   }
 }
 
@@ -74,50 +70,49 @@ body {
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   animation-fill-mode: backwards;
-  will-change: transform, opacity;
-  transform: translate3d(0, 0, 0);
+  transform: translateZ(0);
 }
 
-/* Twinkling Christmas Fairy Lights - Hardware-Accelerated (Zero Repaint) */
+/* Twinkling Christmas Fairy Lights - Hardware-Accelerated Opacity Only (Zero Shadow Re-Rasterization) */
 @keyframes twinkle1 {
-  0%, 100% { opacity: 1; transform: scale(1.1); }
-  50% { opacity: 0.45; transform: scale(0.92); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 @keyframes twinkle2 {
-  0%, 100% { opacity: 0.45; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.1); }
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
 }
 
 @keyframes twinkle3 {
-  0%, 100% { opacity: 1; transform: scale(1.1); }
-  50% { opacity: 0.45; transform: scale(0.92); }
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.35; }
 }
 
 @keyframes twinkle4 {
-  0%, 100% { opacity: 0.45; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.1); }
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
 }
 
 .bulb-red {
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.75), 0 0 4px rgba(239, 68, 68, 0.4);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
   animation: twinkle1 1.6s infinite ease-in-out;
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 .bulb-gold {
-  box-shadow: 0 0 10px rgba(234, 179, 8, 0.75), 0 0 4px rgba(234, 179, 8, 0.4);
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.7);
   animation: twinkle2 1.4s infinite ease-in-out;
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 .bulb-green {
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.75), 0 0 4px rgba(16, 185, 129, 0.4);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
   animation: twinkle3 1.8s infinite ease-in-out;
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 .bulb-blue {
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.75), 0 0 4px rgba(56, 189, 248, 0.4);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
   animation: twinkle4 1.5s infinite ease-in-out;
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 
 /* Gentle Pendulum Sway for hanging lights */

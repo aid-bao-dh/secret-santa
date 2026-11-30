@@ -16,14 +16,14 @@ interface Flake {
 const CHARS = ["❄", "❅", "❆", "•"];
 const COLORS = ["#93c5fd", "#cbd5e1", "#86efac", "#fca5a5", "#bfdbfe"];
 
-// Deterministic precomputed snowflakes to avoid effect setState & hydration mismatches
-const FLAKES: Flake[] = Array.from({ length: 35 }, (_, i) => ({
+// Deterministic precomputed snowflakes (optimized lightweight count for smooth 60fps)
+const FLAKES: Flake[] = Array.from({ length: 16 }, (_, i) => ({
   id: i,
-  left: ((i * 29 + 13) % 96) + 2,
-  size: ((i * 7) % 14) + 10,
-  duration: ((i * 3) % 6) + 6,
-  delay: ((i * 5) % 5),
-  opacity: 0.35 + ((i % 5) * 0.11),
+  left: ((i * 23 + 7) % 94) + 3,
+  size: ((i * 5) % 10) + 12,
+  duration: ((i * 2) % 5) + 7,
+  delay: (i * 0.4) % 4,
+  opacity: 0.35 + ((i % 4) * 0.12),
   char: CHARS[i % CHARS.length],
   color: COLORS[i % COLORS.length],
 }));

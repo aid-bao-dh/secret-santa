@@ -34,10 +34,7 @@ export default function FairyLights() {
         {bulbs.map((bulbClass, i) => (
           <div
             key={i}
-            className={`flex-col items-center flex-1 ${
-              i % 2 === 0 ? "animate-sway" : "animate-sway-reverse"
-            } ${i % 2 !== 0 ? "hidden min-[520px]:flex" : "flex"}`}
-            style={{ animationDelay: `${(i % 5) * 0.25}s` }}
+            className={`flex-col items-center flex-1 ${i % 2 !== 0 ? "hidden min-[520px]:flex" : "flex"}`}
           >
             {/* Green wire socket */}
             <div className="w-1.5 h-2 bg-emerald-900 rounded-t-sm" />

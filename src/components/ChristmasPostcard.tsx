@@ -633,7 +633,7 @@ export default function ChristmasPostcard({
       {/* DRAMATIC TOP SECRET WARNING POPUP (CẢNH BÁO BẢO MẬT & XEM MỘT MÌNH)       */}
       {/* ========================================================================= */}
       {showWarningModal && pendingData && isMounted && createPortal(
-        <div className="fixed inset-0 z-[9999] animate-alarm-strobe backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-[9999] animate-alarm-strobe bg-black/90 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
           {/* Ambient Emergency Red Siren Sweeps & Strobe in Background */}
           <div className="fixed inset-0 pointer-events-none overflow-hidden">
             {/* Center Pulsating Red Beacon Light */}
@@ -753,7 +753,7 @@ export default function ChristmasPostcard({
       {/* FESTIVE EVENT PORTAL TRANSITION SCREEN (MÀN LOADING TIẾN VÀO SỰ KIỆN)      */}
       {/* ========================================================================= */}
       {isEnteringEvent && isMounted && createPortal(
-        <div className="fixed inset-0 z-[10000] bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center animate-pop-in select-none">
+        <div className="fixed inset-0 z-[10000] bg-black/92 flex flex-col items-center justify-center p-4 text-center animate-pop-in select-none">
           {/* Glowing Animated Gift Box Icon */}
           <div className="relative mb-5">
             <div className="absolute inset-0 bg-red-500/40 rounded-full blur-2xl animate-pulse" />

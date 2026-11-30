@@ -144,7 +144,7 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
       {/* REOPENED POSTCARD MODAL (WHEN VIEWING FROM EVENT HUB) */}
       {isReopeningPostcard && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-6 animate-pop-in"
+          className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black/80 flex items-center justify-center p-2.5 sm:p-6 animate-pop-in"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsReopeningPostcard(false);
           }}
@@ -174,9 +174,9 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
         {/* Soft Warm Cream Base */}
         <div className="absolute inset-0 bg-[#FAF7F0]" />
 
-        {/* Golden Christmas Pattern Wallpaper from User */}
+        {/* Golden Christmas Pattern Wallpaper from User (Direct GPU rendering, no blend-mode penalty) */}
         <div
-          className="absolute inset-0 bg-repeat bg-top opacity-85 mix-blend-multiply transition-opacity duration-700 pointer-events-none"
+          className="absolute inset-0 bg-repeat bg-top opacity-85 transition-opacity duration-700 pointer-events-none"
           style={{
             backgroundImage: "url('/assets/event-bg.jpg')",
             backgroundSize: "440px auto",
@@ -187,8 +187,8 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
         <div className="absolute inset-0 bg-radial from-white/35 via-white/15 to-amber-950/15 pointer-events-none" />
       </div>
 
-      {/* Gentle Snowfall Background */}
-      <SnowEffect />
+      {/* Gentle Snowfall Background - active only when in event hub */}
+      {step === "event" && <SnowEffect />}
 
       <div>
         {/* Top Navigation Bar */}
@@ -199,23 +199,25 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
           onReopenLetter={() => setIsReopeningPostcard(true)}
         />
 
-        {/* Twinkling Christmas Lights Garland */}
-        <FairyLights />
+        {/* Twinkling Christmas Lights Garland (Active in Event View) */}
+        {step === "event" && <FairyLights />}
 
         {/* Flying Santa Sleigh across upper sky */}
-        <div className="w-full overflow-hidden pointer-events-none relative h-0 z-10" aria-hidden="true">
-          <div className="animate-sleigh inline-flex items-center gap-1 text-xl sm:text-2xl opacity-75 select-none whitespace-nowrap pt-2">
-            <span>✨</span>
-            <span>🛷🎅</span>
-            <span>🦌🦌</span>
+        {step === "event" && (
+          <div className="w-full overflow-hidden pointer-events-none relative h-0 z-10" aria-hidden="true">
+            <div className="animate-sleigh inline-flex items-center gap-1 text-xl sm:text-2xl opacity-75 select-none whitespace-nowrap pt-2">
+              <span>✨</span>
+              <span>🛷🎅</span>
+              <span>🦌🦌</span>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* ========================================================================= */}
         {/* SCREEN 1: BƯU THIẾP GIÁNG SINH (POSTCARD) — MỞ MODAL RA KHI VÀO TRANG, KHÔNG CÓ NÚT TẮT */}
         {/* ========================================================================= */}
         {step === "login" && (
-          <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-6 animate-pop-in">
+          <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black/80 flex items-center justify-center p-2.5 sm:p-6 animate-pop-in">
             <div className="relative w-full sm:w-[90vw] max-w-6xl my-auto">
               <ChristmasPostcard
                 companyName={companyName}
@@ -365,7 +367,7 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
       </div>
 
       {/* Footer */}
-      <footer className="relative z-20 border-t border-stone-200/60 bg-white/90 py-8 px-4 text-center text-xs text-stone-600 mt-12 backdrop-blur-md">
+      <footer className="relative z-20 border-t border-stone-200/60 bg-white/95 py-8 px-4 text-center text-xs text-stone-600 mt-12">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 font-medium">
             <img src={companyLogo} alt={companyName} className="h-6 w-auto object-contain" />

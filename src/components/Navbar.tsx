@@ -23,7 +23,7 @@ export default function Navbar({ companyName = "GLOBAL SAFE", companyLogo = "/as
     }
   };
   return (
-    <nav className="w-full bg-white/95 border-b border-red-100 backdrop-blur-md sticky top-0 z-40 transition-all shadow-sm">
+    <nav className="w-full bg-white/98 border-b border-red-100 sticky top-0 z-40 transition-all shadow-xs">
       <div className="max-w-6xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-1.5 sm:gap-4 overflow-hidden">
         {/* Left: Company Logo with Festive Santa Hat */}
         <Link href="/" className="flex items-center gap-2 sm:gap-3 group shrink min-w-0">
