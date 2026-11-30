@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ChristmasMusicPlayer from "./ChristmasMusicPlayer";
 
 interface NavbarProps {
   companyName?: string;
@@ -74,6 +75,9 @@ export default function Navbar({
               </span>
             </div>
           )}
+
+          {/* Background Christmas Music Player (Active on Event Page) */}
+          {currentUser && <ChristmasMusicPlayer autoPlay={true} />}
 
           <button
             onClick={handleLetterClick}
