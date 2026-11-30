@@ -10,14 +10,14 @@ interface RulesSectionProps {
 function parseInlineMarkdown(text: string) {
   const tokens = text.split(/(\*\*.*?\*\*|\*[^*]+?\*)/g);
   return tokens.map((token, idx) => {
-    if (token.startsWith("**") && token.endsWith("**")) {
+    if (token.startsWith("**") && token.endsWith("**") && token.length >= 4) {
       return (
-        <strong key={idx} className="font-bold text-stone-900">
+        <strong key={idx} className="font-extrabold text-stone-950">
           {token.slice(2, -2)}
         </strong>
       );
     }
-    if (token.startsWith("*") && token.endsWith("*")) {
+    if (token.startsWith("*") && token.endsWith("*") && token.length >= 2) {
       return (
         <em key={idx} className="italic text-stone-800 font-medium">
           {token.slice(1, -1)}
@@ -36,16 +36,25 @@ function renderFormattedRules(raw: string) {
         if (!trimmed) {
           return <div key={idx} className="h-1.5" />;
         }
-        if (trimmed.startsWith("#")) {
+        // Header line (e.g. "### THỂ LỆ..." or "🎄 THỂ LỆ...")
+        if (trimmed.startsWith("#") || /^[^\w\s]*\s*THỂ LỆ/i.test(trimmed)) {
           return (
-            <h3 key={idx} className="font-bold text-red-800 text-sm sm:text-base pt-1 pb-0.5 border-b border-red-100 flex items-center gap-1.5">
+            <h3 key={idx} className="font-bold text-red-800 text-sm sm:text-base pt-1 pb-1 border-b border-red-200/80 flex items-center gap-1.5 uppercase tracking-wide">
               <span>📜</span>
-              <span>{trimmed.replace(/^#+\s*/, "")}</span>
+              <span>{parseInlineMarkdown(trimmed.replace(/^#+\s*/, ""))}</span>
             </h3>
           );
         }
+        // Rule item title (e.g. "1. ...", "🎅 1. Giữ bí mật...", or starts with emoji/number)
+        if (/^[^\w\s]*\s*\d+[\.\/\-:]\s+/u.test(trimmed)) {
+          return (
+            <h4 key={idx} className="font-extrabold text-red-800 text-xs sm:text-sm pt-2 flex items-center gap-1.5 leading-snug">
+              {parseInlineMarkdown(trimmed)}
+            </h4>
+          );
+        }
         return (
-          <p key={idx} className="leading-relaxed">
+          <p key={idx} className="leading-relaxed pl-1 sm:pl-2">
             {parseInlineMarkdown(trimmed)}
           </p>
         );

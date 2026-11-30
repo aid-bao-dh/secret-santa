@@ -371,33 +371,45 @@ export default function ChristmasPostcard({
                       {customRules.split("\n").map((line, idx) => {
                         const trimmed = line.trim();
                         if (!trimmed) return <div key={idx} className="h-0.5" />;
-                        if (trimmed.startsWith("###") || trimmed.startsWith("##")) {
+                        // Header line
+                        if (trimmed.startsWith("#") || /^[^\w\s]*\s*THỂ LỆ/i.test(trimmed)) {
                           return (
-                            <h4 key={idx} className="font-bold text-red-800 text-xs sm:text-sm pt-1">
+                            <h4 key={idx} className="font-bold text-red-800 text-xs sm:text-sm pt-1 border-b border-amber-200/60 pb-0.5">
                               {trimmed.replace(/^#+\s*/, "")}
                             </h4>
                           );
                         }
                         const parts = trimmed.split(/(\*\*.*?\*\*|\*[^*]+?\*)/g);
+                        const renderedParts = parts.map((part, pIdx) => {
+                          if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
+                            return (
+                              <strong key={pIdx} className="font-extrabold text-stone-950">
+                                {part.slice(2, -2)}
+                              </strong>
+                            );
+                          }
+                          if (part.startsWith("*") && part.endsWith("*") && part.length >= 2) {
+                            return (
+                              <em key={pIdx} className="italic text-stone-800 font-medium">
+                                {part.slice(1, -1)}
+                              </em>
+                            );
+                          }
+                          return part;
+                        });
+
+                        // Rule title line (e.g. "1. ...", "🎅 1. ...")
+                        if (/^[^\w\s]*\s*\d+[\.\/\-:]\s+/u.test(trimmed)) {
+                          return (
+                            <p key={idx} className="font-extrabold text-red-800 pt-1 leading-snug">
+                              {renderedParts}
+                            </p>
+                          );
+                        }
+
                         return (
-                          <p key={idx} className="leading-snug">
-                            {parts.map((part, pIdx) => {
-                              if (part.startsWith("**") && part.endsWith("**")) {
-                                return (
-                                  <strong key={pIdx} className="font-bold text-stone-900">
-                                    {part.slice(2, -2)}
-                                  </strong>
-                                );
-                              }
-                              if (part.startsWith("*") && part.endsWith("*")) {
-                                return (
-                                  <em key={pIdx} className="italic text-stone-800 font-medium">
-                                    {part.slice(1, -1)}
-                                  </em>
-                                );
-                              }
-                              return part;
-                            })}
+                          <p key={idx} className="leading-snug pl-1">
+                            {renderedParts}
                           </p>
                         );
                       })}
