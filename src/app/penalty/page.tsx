@@ -484,10 +484,18 @@ export default function PenaltyPage() {
           {!isFullscreen ? (
             <div className="flex items-center gap-3">
               <Link
-                href="/"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-stone-600 hover:text-red-600 transition"
+                href="/event"
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-800 rounded-xl border border-red-200 transition"
+                title="Quay lại Đêm Tiệc"
               >
-                <ArrowLeft className="w-4 h-4" /> Trang chủ
+                <ArrowLeft className="w-3.5 h-3.5" /> Đêm Tiệc
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-stone-500 hover:text-stone-800 transition"
+                title="Về Thư Mời"
+              >
+                Thư Mời
               </Link>
               <span className="text-stone-300">|</span>
               <img src="/assets/logo.png" alt="GLOBAL SAFE" className="h-6 w-auto object-contain" />

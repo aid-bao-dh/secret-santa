@@ -18,8 +18,10 @@ export interface RevealData {
     department: string;
     avatar: string;
     bio?: string;
+    questions?: { question: string; answer: string }[];
   };
   santaHints?: string[];
+  santaMysteryAvatar?: string;
   wasViewedBefore?: boolean;
   notMatchedYet?: boolean;
   message?: string;

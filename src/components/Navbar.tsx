@@ -58,10 +58,23 @@ export default function Navbar({ companyName = "GLOBAL SAFE", companyLogo = "/as
           {/* Background Christmas Music Player (Active by default) */}
           <ChristmasMusicPlayer autoPlay={true} />
 
-          <button onClick={handleLetterClick} className="flex items-center gap-1 py-1.5 sm:py-2 px-2 sm:px-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs rounded-xl transition shadow-xs active:scale-95 cursor-pointer shrink-0" title="Mở lại Thư Mời">
+          <Link
+            href="/"
+            className="flex items-center gap-1 py-1.5 sm:py-2 px-2 sm:px-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs rounded-xl transition shadow-xs active:scale-95 cursor-pointer shrink-0"
+            title="Xem lại Thư Mời"
+          >
             <span>💌</span>
             <span className="hidden sm:inline">Thư Mời</span>
-          </button>
+          </Link>
+
+          <Link
+            href="/penalty"
+            className="flex items-center gap-1 py-1.5 sm:py-2 px-2 sm:px-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-xs rounded-xl transition shadow-xs active:scale-95 cursor-pointer shrink-0"
+            title="Vòng Quay Hình Phạt"
+          >
+            <span>🎯</span>
+            <span className="hidden sm:inline">Vòng Quay</span>
+          </Link>
         </div>
       </div>
     </nav>
