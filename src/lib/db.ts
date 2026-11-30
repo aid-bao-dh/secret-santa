@@ -29,14 +29,17 @@ const DEFAULT_SETTINGS: ISettings = {
   companyName: "GLOBAL SAFE",
   companyLogo: "/assets/logo.png",
   penalties: [
-    "Hát một bài hát Giáng sinh bất kỳ trước toàn thể công ty 🎤",
-    "Uống 1 hơi hết ly nước ngọt/trà sữa 🥤",
-    "Tạo dáng Ông già Noel chụp 3 kiểu ảnh đáng yêu 🎅",
-    "Kể một bí mật hài hước hoặc tật xấu của bản thân ở công ty 🤫",
-    "Nhảy vũ điệu Tuần lộc 30 giây cùng một đồng nghiệp bất kỳ 🦌",
-    "Làm theo 1 yêu cầu bất kỳ từ người nhận quà của bạn ✨",
-    "Mời người nhận quà 1 ly cà phê/trà sữa vào ngày hôm sau ☕",
-    "Chúc Giáng sinh bằng 3 thứ tiếng khác nhau 🌍"
+    "Santa's Shot – Uống 1 ly.",
+    "Tuần lộc mất lái – Uống 2 ngụm.",
+    "Rủ rê đồng đội – Chọn 1 người cùng uống.",
+    "Lucky Santa – Miễn phạt.",
+    "Santa's Choice – MC chọn người uống cùng.",
+    "Cheers Squad – Chọn 2 người cùng uống.",
+    "Snowstorm – Bão tuyết - 3 ly",
+    "Ho-ho-hốt – Cả bàn cụng ly.",
+    "Boss's Cheers – Cụng ly cùng sếp - Uống cùng sếp 1 ly",
+    "Santa's Target – Chỉ định 1 team uống 1 ly",
+    "Cheers Across Teams – Cụng ly xuyên team",
   ],
 };
 
