@@ -76,7 +76,7 @@ export default function Countdown({
       : `Chào mừng Đêm Tiệc Giáng Sinh (${formatDayMonth(eventDate, "24/12")})`;
 
   return (
-    <div className="bg-white/95 border-2 border-red-500/40 rounded-3xl p-3.5 sm:p-6 backdrop-blur-md shadow-[0_10px_25px_rgba(220,38,38,0.12)] text-center max-w-xl mx-auto my-5 relative overflow-hidden">
+    <div className="bg-white border-2 border-red-500/40 rounded-3xl p-3.5 sm:p-6 shadow-[0_10px_25px_rgba(220,38,38,0.12)] text-center max-w-xl mx-auto my-5 relative overflow-hidden">
       <div className="flex items-center justify-center gap-1.5 sm:gap-2 text-red-700 font-bold mb-3 text-xs sm:text-base tracking-wide flex-wrap">
         <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500 animate-spin shrink-0" style={{ animationDuration: "6s" }} />
         <span className="break-words">{activeLabel}</span>

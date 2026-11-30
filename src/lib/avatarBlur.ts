@@ -56,7 +56,7 @@ export async function ensureMysteryAvatar(email: string, avatarUrl?: string): Pr
     inputSource = path.join(process.cwd(), "public", cleanUrl);
   }
 
-  if (typeof inputSource === "string" && !fs.existsSync(inputSource)) {
+  if (typeof inputSource === "string" && !fs.existsSync(/*turbopackIgnore: true*/ inputSource)) {
     return "";
   }
 

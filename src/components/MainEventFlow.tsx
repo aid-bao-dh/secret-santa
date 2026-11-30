@@ -266,7 +266,7 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
             {/* INTERACTIVE GIFT BOX SECTION (PHẦN MỞ HỘP QUÀ) */}
             <section className="max-w-xl mx-auto px-3 sm:px-4 my-8 relative z-20 text-center w-full">
               <RevealOnScroll delay={80}>
-                <div className="bg-white/95 border-2 border-red-500/35 rounded-3xl p-4 sm:p-9 shadow-[0_20px_50px_rgba(0,0,0,0.08)] backdrop-blur-md relative overflow-hidden">
+                <div className="bg-white border-2 border-red-500/35 rounded-3xl p-4 sm:p-9 shadow-[0_20px_50px_rgba(0,0,0,0.08)] relative overflow-hidden">
                   {/* Decorative Sparkles */}
                   <div className="absolute top-3 left-4 text-2xl select-none animate-float-slow">✨</div>
                   <div className="absolute top-3 right-4 text-2xl select-none animate-float-reverse">❄️</div>

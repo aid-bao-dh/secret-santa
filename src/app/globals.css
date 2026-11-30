@@ -74,9 +74,8 @@ body {
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   animation-fill-mode: backwards;
-  text-shadow: 0 1px 3px rgba(148, 163, 184, 0.4);
   will-change: transform, opacity;
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Twinkling Christmas Fairy Lights - Hardware-Accelerated (Zero Repaint) */
@@ -299,11 +298,34 @@ body {
 }
 
 .animate-fade-up {
-  animation: fadeUpIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUpIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-tab-fast {
+  animation: tabFast 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tabFast {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Pause background animations when modal is open to ensure 120fps buttery smoothness */
+body.modal-open .snowflake,
+body.modal-open .animate-sleigh,
+body.modal-open .animate-sway,
+body.modal-open .animate-sway-reverse {
+  animation-play-state: paused !important;
 }
 
 .animate-pop-in {
-  animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-float-slow {
@@ -330,6 +352,7 @@ body {
 .btn-shimmer {
   position: relative;
   overflow: hidden;
+  transform: translateZ(0);
 }
 
 .btn-shimmer::after {
@@ -342,11 +365,13 @@ body {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.32),
+    rgba(255, 255, 255, 0.28),
     transparent
   );
-  animation: shimmerSweep 3.8s ease-in-out infinite;
+  animation: shimmerSweep 4.5s ease-in-out infinite;
   pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {

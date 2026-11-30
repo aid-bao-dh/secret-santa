@@ -158,7 +158,7 @@ export default function UnboxForm({
       {/* Main Form Box (Bright White Theme with Red & Green Accents) */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white/95 border-2 border-red-500/30 rounded-3xl p-6 sm:p-8 backdrop-blur-md shadow-[0_15px_35px_rgba(0,0,0,0.08)] space-y-5"
+        className="bg-white border-2 border-red-500/30 rounded-3xl p-6 sm:p-8 shadow-[0_15px_35px_rgba(0,0,0,0.08)] space-y-5"
       >
         {/* Email Input */}
         <div>

@@ -2,16 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import {
-  Gift,
-  Download,
-  HelpCircle,
-  Sparkles,
-  Building,
-  X,
-  ShieldCheck,
-  Check,
-} from "lucide-react";
+import { Gift, Download, HelpCircle, Sparkles, Building, X, ShieldCheck, Check } from "lucide-react";
 import { generateSecretSantaCard } from "@/lib/generateCardImage";
 import { fireGrandConfetti, playUnsealSound } from "./WelcomeLetter";
 
@@ -51,13 +42,7 @@ const STARS = [
   { top: "78%", left: "86%", delay: "1.5s", size: "text-sm", icon: "❄" },
 ];
 
-export default function RevealModal({
-  data,
-  companyName = "GLOBAL SAFE",
-  companyLogo = "/assets/logo.png",
-  initialStage = "card",
-  onClose,
-}: RevealModalProps) {
+export default function RevealModal({ data, companyName = "GLOBAL SAFE", companyLogo = "/assets/logo.png", initialStage = "card", onClose }: RevealModalProps) {
   const [stage, setStage] = useState<"envelope" | "unsealing" | "card">(initialStage);
   const [activeTab, setActiveTab] = useState<"recipient" | "hints">("recipient");
   const [isDownloading, setIsDownloading] = useState(false);
@@ -66,15 +51,19 @@ export default function RevealModal({
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
-    () => false
+    () => false,
   );
 
   useEffect(() => {
+    document.body.classList.add("modal-open");
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.classList.remove("modal-open");
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [onClose]);
 
   const handleBreakSeal = () => {
@@ -126,7 +115,7 @@ export default function RevealModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/80"
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
@@ -137,41 +126,27 @@ export default function RevealModal({
       {(stage === "envelope" || stage === "unsealing") && (
         <div className="relative min-h-full flex items-center justify-center p-4 py-12">
           {/* Close button in corner */}
-          <button
-            onClick={onClose}
-            className="fixed top-4 right-4 z-50 p-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white/90 hover:text-white transition cursor-pointer"
-            title="Đóng"
-          >
+          <button onClick={onClose} className="fixed top-4 right-4 z-50 p-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white/90 hover:text-white transition cursor-pointer" title="Đóng">
             <X className="w-5 h-5" />
           </button>
 
           {/* Twinkling Golden Stars */}
           <div className="fixed inset-0 pointer-events-none -z-10" aria-hidden="true">
             {STARS.map((s, i) => (
-              <span
-                key={i}
-                className={`absolute text-amber-200/80 animate-star-twinkle select-none ${s.size}`}
-                style={{ top: s.top, left: s.left, animationDelay: s.delay }}
-              >
+              <span key={i} className={`absolute text-amber-200/80 animate-star-twinkle select-none ${s.size}`} style={{ top: s.top, left: s.left, animationDelay: s.delay }}>
                 {s.icon}
               </span>
             ))}
           </div>
 
-          <div
-            className={`relative w-full max-w-lg mx-auto animate-pop-in transition-all duration-500 ease-out ${
-              stage === "unsealing" ? "opacity-0 scale-105 -translate-y-4" : "opacity-100 scale-100"
-            }`}
-          >
+          <div className={`relative w-full max-w-lg mx-auto animate-pop-in transition-all duration-500 ease-out ${stage === "unsealing" ? "opacity-0 scale-105 -translate-y-4" : "opacity-100 scale-100"}`}>
             {/* Header Banner above envelope */}
             <div className="text-center mb-6 px-2">
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-300/20 border border-amber-200/45 text-amber-100 text-xs font-extrabold tracking-wider uppercase shadow-md">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
                 <span>{companyName} • Secret Santa 2026</span>
               </span>
-              <h2 className="text-2xl sm:text-3xl font-holiday font-black text-white mt-3 text-balance drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
-                Món Quà Bất Ngờ Đang Chờ Bạn ✨
-              </h2>
+              <h2 className="text-2xl sm:text-3xl font-holiday font-black text-white mt-3 text-balance drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]">Món Quà Bất Ngờ Đang Chờ Bạn ✨</h2>
             </div>
 
             {/* Clean Floating Envelope Card */}
@@ -186,30 +161,16 @@ export default function RevealModal({
                 {/* Envelope Pocket Body */}
                 <div className="relative h-72 sm:h-80 rounded-[28px] bg-gradient-to-br from-red-600 via-rose-700 to-red-900 border-2 border-amber-200/80 shadow-[0_24px_60px_rgba(0,0,0,0.45)] flex flex-col justify-between p-5 sm:p-6 overflow-hidden">
                   {/* Subtle Diagonal Envelope Flap Seam Decoration */}
-                  <svg
-                    viewBox="0 0 400 180"
-                    preserveAspectRatio="none"
-                    className="absolute inset-x-0 top-0 w-full h-40 pointer-events-none opacity-35"
-                    aria-hidden="true"
-                  >
+                  <svg viewBox="0 0 400 180" preserveAspectRatio="none" className="absolute inset-x-0 top-0 w-full h-40 pointer-events-none opacity-35" aria-hidden="true">
                     <polygon points="0,0 400,0 200,165" fill="rgba(255,255,255,0.14)" />
-                    <polyline
-                      points="0,0 200,165 400,0"
-                      fill="none"
-                      stroke="rgba(253, 224, 71, 0.7)"
-                      strokeWidth="2.5"
-                    />
+                    <polyline points="0,0 200,165 400,0" fill="none" stroke="rgba(253, 224, 71, 0.7)" strokeWidth="2.5" />
                   </svg>
 
                   {/* Top Row: Logo Pill + Holiday Stamp */}
                   <div className="relative z-10 flex items-start justify-between">
                     <div className="bg-white/95 px-3 py-1.5 rounded-2xl shadow-md border border-amber-200 flex items-center gap-1.5 transition-transform duration-300 group-hover:scale-105">
                       <span className="text-sm">🎅</span>
-                      {companyLogo ? (
-                        <img src={companyLogo} alt={companyName} className="h-5 sm:h-6 w-auto object-contain" />
-                      ) : (
-                        <span className="text-xs font-black text-red-700">{companyName}</span>
-                      )}
+                      {companyLogo ? <img src={companyLogo} alt={companyName} className="h-5 sm:h-6 w-auto object-contain" /> : <span className="text-xs font-black text-red-700">{companyName}</span>}
                     </div>
 
                     {/* Festive Postage Stamp */}
@@ -222,18 +183,13 @@ export default function RevealModal({
                   {/* Center Interactive Wax Seal */}
                   <div className="relative z-10 flex flex-col items-center justify-center my-auto">
                     <div className="relative flex items-center justify-center">
-                      <span
-                        className="absolute w-28 h-28 rounded-full border-2 border-amber-200/50 animate-ping"
-                        style={{ animationDuration: "2.4s" }}
-                      />
+                      <span className="absolute w-28 h-28 rounded-full border-2 border-amber-200/50 animate-ping" style={{ animationDuration: "2.4s" }} />
                       <span className="absolute w-24 h-24 rounded-full border border-dashed border-amber-200/80 animate-spin-slow" />
 
                       <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 p-1 shadow-[0_12px_30px_rgba(0,0,0,0.4)] group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
                         <div className="w-full h-full rounded-full bg-gradient-to-br from-red-500 via-rose-600 to-red-800 border-2 border-amber-100/85 flex flex-col items-center justify-center text-white shadow-inner">
                           <span className="text-2xl leading-none">💌</span>
-                          <span className="text-[10px] font-black tracking-widest uppercase text-amber-100 mt-1">
-                            BÓC THƯ
-                          </span>
+                          <span className="text-[10px] font-black tracking-widest uppercase text-amber-100 mt-1">BÓC THƯ</span>
                         </div>
                       </div>
                     </div>
@@ -251,9 +207,7 @@ export default function RevealModal({
               </div>
             </div>
 
-            <p className="text-center text-xs sm:text-sm text-amber-100/90 mt-6 font-semibold animate-pulse">
-              👆 Chạm nhẹ vào con dấu sáp để bóc thư bí mật của bạn nhé ✨
-            </p>
+            <p className="text-center text-xs sm:text-sm text-amber-100/90 mt-6 font-semibold animate-pulse">👆 Chạm nhẹ vào con dấu sáp để bóc thư bí mật của bạn nhé ✨</p>
           </div>
         </div>
       )}
@@ -266,14 +220,10 @@ export default function RevealModal({
             if (e.target === e.currentTarget) onClose();
           }}
         >
-          <div className="animate-letter-unfold relative w-full max-w-lg my-4 bg-white border-2 border-red-500 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] overflow-hidden text-stone-900">
+          <div className="animate-letter-unfold relative w-full max-w-lg my-4 bg-white border-2 border-red-500 rounded-3xl shadow-2xl overflow-hidden text-stone-900 will-change-transform transform-gpu">
             {/* Festive Red Header */}
             <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-700 p-5 text-center relative shadow-md text-white">
-              <button
-                onClick={onClose}
-                className="absolute top-3.5 right-3.5 p-2 bg-black/20 hover:bg-black/40 text-white rounded-full transition active:scale-95 cursor-pointer"
-                title="Đóng"
-              >
+              <button onClick={onClose} className="absolute top-3.5 right-3.5 p-2 bg-black/20 hover:bg-black/40 text-white rounded-full transition active:scale-95 cursor-pointer" title="Đóng">
                 <X className="w-5 h-5" />
               </button>
 
@@ -283,9 +233,7 @@ export default function RevealModal({
                 <span>✨</span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-holiday font-bold text-white tracking-wide drop-shadow">
-                THẺ NHIỆM VỤ GIÁNG SINH 🎅
-              </h2>
+              <h2 className="text-2xl sm:text-3xl font-holiday font-bold text-white tracking-wide drop-shadow">THẺ NHIỆM VỤ GIÁNG SINH 🎅</h2>
 
               <p className="text-xs sm:text-sm text-red-100 mt-1">
                 Giao phó cho: <strong className="text-white font-black underline decoration-yellow-300">{data.currentUser.name}</strong> ({data.currentUser.department})
@@ -297,9 +245,7 @@ export default function RevealModal({
               <button
                 onClick={() => setActiveTab("recipient")}
                 className={`py-3 px-3 text-xs sm:text-sm font-bold rounded-2xl transition flex items-center justify-center gap-2 border cursor-pointer ${
-                  activeTab === "recipient"
-                    ? "bg-red-600 text-white border-red-700 shadow-md shadow-red-600/30"
-                    : "bg-white text-stone-600 border-stone-200 hover:text-red-700 hover:bg-stone-50"
+                  activeTab === "recipient" ? "bg-red-600 text-white border-red-700 shadow-md shadow-red-600/30" : "bg-white text-stone-600 border-stone-200 hover:text-red-700 hover:bg-stone-50"
                 }`}
               >
                 <Gift className="w-4 h-4 shrink-0" />
@@ -309,9 +255,7 @@ export default function RevealModal({
               <button
                 onClick={() => setActiveTab("hints")}
                 className={`py-3 px-3 text-xs sm:text-sm font-bold rounded-2xl transition flex items-center justify-center gap-2 border cursor-pointer ${
-                  activeTab === "hints"
-                    ? "bg-emerald-600 text-white border-emerald-700 shadow-md shadow-emerald-600/30"
-                    : "bg-white text-stone-600 border-stone-200 hover:text-emerald-700 hover:bg-stone-50"
+                  activeTab === "hints" ? "bg-emerald-600 text-white border-emerald-700 shadow-md shadow-emerald-600/30" : "bg-white text-stone-600 border-stone-200 hover:text-emerald-700 hover:bg-stone-50"
                 }`}
               >
                 <HelpCircle className="w-4 h-4 shrink-0" />
@@ -323,44 +267,32 @@ export default function RevealModal({
             <div className="p-5 sm:p-6 bg-stone-50/50">
               {activeTab === "recipient" ? (
                 /* TAB 1: RECIPIENT PROFILE */
-                <div key="recipient" className="space-y-4 animate-fade-up">
+                <div key="recipient" className="space-y-4 animate-tab-fast">
                   <div className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-red-200 shadow-sm relative flex flex-col items-center text-center">
                     {!data.giftRecipient ? (
                       <div className="py-8">
                         <span className="text-4xl block mb-3 animate-bounce">⏳</span>
                         <h3 className="text-xl font-bold text-red-800 mb-2 font-holiday">Đang Chuẩn Bị Ghép Cặp</h3>
-                        <p className="text-xs sm:text-sm text-stone-600 max-w-sm mx-auto leading-relaxed">
-                          {data.message || "Ban tổ chức đang chuẩn bị danh sách ghép cặp. Bạn vui lòng theo dõi đồng hồ đếm ngược và quay lại vào ngày công bố nhé! 🎄"}
-                        </p>
+                        <p className="text-xs sm:text-sm text-stone-600 max-w-sm mx-auto leading-relaxed">{data.message || "Ban tổ chức đang chuẩn bị danh sách ghép cặp. Bạn vui lòng theo dõi đồng hồ đếm ngược và quay lại vào ngày công bố nhé! 🎄"}</p>
                       </div>
                     ) : (
                       <>
-                        <span className="inline-block px-3.5 py-1 bg-red-600 text-white font-bold rounded-full text-xs shadow-sm mb-4">
-                          🎁 BẠN CHÍNH LÀ SANTA BÍ MẬT CỦA:
-                        </span>
+                        <span className="inline-block px-3.5 py-1 bg-red-600 text-white font-bold rounded-full text-xs shadow-sm mb-4">🎁 BẠN CHÍNH LÀ SANTA BÍ MẬT CỦA:</span>
 
                         {/* Circular Avatar with Green & Red Ring */}
                         <div className="relative inline-block mb-3">
                           <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 border-red-500 shadow-md mx-auto bg-stone-100">
                             {data.giftRecipient.avatar ? (
-                              <img
-                                src={data.giftRecipient.avatar}
-                                alt={data.giftRecipient.name}
-                                className="w-full h-full object-cover"
-                              />
+                              <img src={data.giftRecipient.avatar} alt={data.giftRecipient.name} className="w-full h-full object-cover" />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-5xl bg-red-600 text-white font-bold font-holiday">
-                                {data.giftRecipient.name.charAt(0)}
-                              </div>
+                              <div className="w-full h-full flex items-center justify-center text-5xl bg-red-600 text-white font-bold font-holiday">{data.giftRecipient.name.charAt(0)}</div>
                             )}
                           </div>
                           <span className="absolute -bottom-1 -right-1 text-2xl filter drop-shadow">🎄</span>
                         </div>
 
                         {/* Name */}
-                        <h3 className="text-2xl sm:text-3xl font-holiday font-black text-red-800 tracking-tight">
-                          {data.giftRecipient.name}
-                        </h3>
+                        <h3 className="text-2xl sm:text-3xl font-holiday font-black text-red-800 tracking-tight">{data.giftRecipient.name}</h3>
 
                         {/* Department Badge */}
                         <div className="flex items-center justify-center gap-1 mt-1.5">
@@ -373,12 +305,8 @@ export default function RevealModal({
                         {/* Bio (if any) */}
                         {data.giftRecipient.bio && (
                           <div className="w-full mt-4 p-3.5 bg-stone-50 rounded-2xl text-left border border-stone-200">
-                            <span className="text-[11px] font-bold text-stone-500 uppercase block mb-0.5">
-                              Đôi nét về đồng nghiệp:
-                            </span>
-                            <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                              {data.giftRecipient.bio}
-                            </p>
+                            <span className="text-[11px] font-bold text-stone-500 uppercase block mb-0.5">Đôi nét về đồng nghiệp:</span>
+                            <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">{data.giftRecipient.bio}</p>
                           </div>
                         )}
 
@@ -403,21 +331,21 @@ export default function RevealModal({
                 </div>
               ) : (
                 /* TAB 2: HINTS ABOUT SANTA */
-                <div key="hints" className="space-y-4 animate-fade-up">
+                <div key="hints" className="space-y-4 animate-tab-fast">
                   <div className="text-center">
                     {/* Mystery Santa Blurred Avatar Frame */}
                     <div className="relative inline-block mb-2 group">
-                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-emerald-500 shadow-xl mx-auto bg-stone-900/10 overflow-hidden relative backdrop-blur-xs">
+                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-emerald-500 shadow-md mx-auto bg-stone-100 overflow-hidden relative">
                         {data.santaMysteryAvatar ? (
                           <>
                             <img
                               src={data.santaMysteryAvatar}
                               alt="Mystery Santa"
-                              className="w-full h-full object-cover filter blur-[6px] scale-110 select-none pointer-events-none transition-transform duration-500 group-hover:scale-125"
+                              className="w-full h-full object-cover scale-105 select-none pointer-events-none transition-transform duration-300 group-hover:scale-115"
                               draggable={false}
                             />
                             {/* Frosted vignette overlay */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/40 via-transparent to-transparent pointer-events-none" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/25 via-transparent to-transparent pointer-events-none" />
                           </>
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-4xl bg-emerald-700 text-white font-bold">
@@ -425,10 +353,10 @@ export default function RevealModal({
                           </div>
                         )}
 
-                        {/* Subtle glowing question mark center */}
+                        {/* Subtle red question mark center */}
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                          <span className="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
-                            ❓
+                          <span className="text-2xl sm:text-3xl font-black text-red-600 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
+                            ?
                           </span>
                         </div>
                       </div>
@@ -454,29 +382,18 @@ export default function RevealModal({
                       const answer = parts.slice(1).join(":")?.trim();
 
                       return (
-                        <div
-                          key={index}
-                          className="bg-white border-2 border-emerald-200 rounded-2xl p-4 shadow-sm flex items-start gap-3 hover:border-emerald-400 transition"
-                        >
-                          <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5 shadow-sm">
-                            {index + 1}
-                          </span>
+                        <div key={index} className="bg-white border-2 border-emerald-200 rounded-2xl p-4 shadow-sm flex items-start gap-3 hover:border-emerald-400 transition">
+                          <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 mt-0.5 shadow-sm">{index + 1}</span>
                           <div className="flex-1">
-                            <div className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
-                              {title}
-                            </div>
-                            <div className="text-sm font-semibold text-stone-800 mt-0.5 leading-snug">
-                              {answer || hint}
-                            </div>
+                            <div className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">{title}</div>
+                            <div className="text-sm font-semibold text-stone-800 mt-0.5 leading-snug">{answer || hint}</div>
                           </div>
                         </div>
                       );
                     })}
                   </div>
 
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800 text-center font-medium">
-                    🔍 Hãy giữ kín suy đoán của bạn và chờ đến ngày khui quà để xem bạn đoán trúng không nhé!
-                  </div>
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800 text-center font-medium">🔍 Hãy giữ kín suy đoán của bạn và chờ đến ngày khui quà để xem bạn đoán trúng không nhé!</div>
                 </div>
               )}
             </div>
@@ -501,10 +418,7 @@ export default function RevealModal({
                 )}
               </button>
 
-              <button
-                onClick={onClose}
-                className="py-3.5 px-6 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-2xl transition active:scale-95 cursor-pointer"
-              >
+              <button onClick={onClose} className="py-3.5 px-6 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-2xl transition active:scale-95 cursor-pointer">
                 Đóng
               </button>
             </div>
@@ -512,6 +426,6 @@ export default function RevealModal({
         </div>
       )}
     </div>,
-    document.body
+    document.body,
   );
 }
