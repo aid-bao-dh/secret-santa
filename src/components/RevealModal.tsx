@@ -29,6 +29,7 @@ interface RevealModalProps {
       bio?: string;
     };
     santaHints?: string[];
+    santaMysteryAvatar?: string;
     wasViewedBefore?: boolean;
     notMatchedYet?: boolean;
     message?: string;
@@ -100,6 +101,7 @@ export default function RevealModal({
         currentUser: data.currentUser,
         giftRecipient: data.giftRecipient,
         santaHints: data.santaHints || [],
+        santaMysteryAvatar: data.santaMysteryAvatar,
       });
 
       const link = document.createElement("a");
@@ -403,14 +405,45 @@ export default function RevealModal({
                 /* TAB 2: HINTS ABOUT SANTA */
                 <div key="hints" className="space-y-4 animate-fade-up">
                   <div className="text-center">
-                    <div className="w-20 h-20 rounded-full bg-emerald-600 border-4 border-emerald-400 flex items-center justify-center mx-auto shadow-md text-4xl animate-float-slow">
-                      🎅
+                    {/* Mystery Santa Blurred Avatar Frame */}
+                    <div className="relative inline-block mb-2 group">
+                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-emerald-500 shadow-xl mx-auto bg-stone-900/10 overflow-hidden relative backdrop-blur-xs">
+                        {data.santaMysteryAvatar ? (
+                          <>
+                            <img
+                              src={data.santaMysteryAvatar}
+                              alt="Mystery Santa"
+                              className="w-full h-full object-cover filter blur-[6px] scale-110 select-none pointer-events-none transition-transform duration-500 group-hover:scale-125"
+                              draggable={false}
+                            />
+                            {/* Frosted vignette overlay */}
+                            <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/40 via-transparent to-transparent pointer-events-none" />
+                          </>
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-4xl bg-emerald-700 text-white font-bold">
+                            🎅
+                          </div>
+                        )}
+
+                        {/* Subtle glowing question mark center */}
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <span className="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+                            ❓
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Detective / Top Secret Badge */}
+                      <span className="absolute -bottom-1 -right-1 px-2.5 py-0.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white text-[10px] font-black rounded-full border-2 border-white shadow-md flex items-center gap-1 tracking-wider uppercase">
+                        🕵️ Hồ sơ mật
+                      </span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-holiday font-black text-emerald-800 mt-2">
+
+                    <h3 className="text-xl sm:text-2xl font-holiday font-black text-emerald-800 mt-1">
                       Santa Bí Mật Của Bạn
                     </h3>
-                    <p className="text-stone-600 text-xs max-w-sm mx-auto mt-0.5 font-sans">
-                      Dưới đây là <strong>3 manh mối độc quyền</strong> được bốc ngẫu nhiên để bạn trổ tài thám tử!
+                    <p className="text-stone-600 text-xs max-w-sm mx-auto mt-0.5 font-sans leading-relaxed">
+                      Chân dung đã được <strong>làm mờ bảo mật</strong>! Hãy kết hợp bóng dáng với <strong>3 manh mối độc quyền</strong> bên dưới để truy tìm danh tính nhé! 🔍
                     </p>
                   </div>
 

@@ -10,6 +10,7 @@ export interface CardExportData {
     bio?: string;
   };
   santaHints: string[];
+  santaMysteryAvatar?: string;
 }
 
 /**
@@ -344,10 +345,60 @@ export async function generateSecretSantaCard(data: CardExportData): Promise<str
   ctx.fillStyle = "#047857";
   roundRect(sec2X + 24, sec2Y + 18, sec2W - 48, 38, 12, true, false);
 
+  // If mystery avatar exists, load and draw miniature mystery badge
+  let hasMysteryBadge = false;
+  if (data.santaMysteryAvatar) {
+    try {
+      const mysteryImg = new Image();
+      mysteryImg.crossOrigin = "anonymous";
+      const mysteryLoaded = await new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => resolve(false), 2000);
+        mysteryImg.onload = () => { clearTimeout(timer); resolve(true); };
+        mysteryImg.onerror = () => { clearTimeout(timer); resolve(false); };
+        mysteryImg.src = data.santaMysteryAvatar as string;
+      });
+
+      if (mysteryLoaded) {
+        hasMysteryBadge = true;
+        const bRadius = 13;
+        const bX = sec2X + 46;
+        const bY = sec2Y + 37;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(bX, bY, bRadius, 0, 2 * Math.PI);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(mysteryImg, bX - bRadius, bY - bRadius, bRadius * 2, bRadius * 2);
+        ctx.restore();
+
+        // Border ring & subtle ? indicator
+        ctx.beginPath();
+        ctx.arc(bX, bY, bRadius, 0, 2 * Math.PI);
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `900 10px ${fontPrimary}`;
+        ctx.textAlign = "center";
+        ctx.fillText("?", bX, bY + 4);
+      }
+    } catch {
+      // fallback
+    }
+  }
+
   ctx.fillStyle = "#ecfdf5";
   ctx.font = `800 16px ${fontPrimary}`;
   ctx.textAlign = "center";
-  ctx.fillText("🕵️‍♂️ 3 MANH MỐI BÍ MẬT VỀ SANTA CỦA BẠN:", width / 2, sec2Y + 43);
+  ctx.fillText(
+    hasMysteryBadge
+      ? "🕵️‍♂️ MANH MỐI & CHÂN DUNG ẨN DANH VỀ SANTA:"
+      : "🕵️‍♂️ 3 MANH MỐI BÍ MẬT VỀ SANTA CỦA BẠN:",
+    hasMysteryBadge ? width / 2 + 10 : width / 2,
+    sec2Y + 43
+  );
 
   const hints =
     data.santaHints && data.santaHints.length > 0

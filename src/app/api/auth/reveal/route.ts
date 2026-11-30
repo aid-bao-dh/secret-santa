@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserByEmail, getMatchForSanta, getMatchForRecipient, getUsers, getSettings, markUserViewed } from "@/lib/db";
+import { ensureMysteryAvatar } from "@/lib/avatarBlur";
 
 function formatDayMonth(dateStr?: string, fallback = "27/11"): string {
   if (!dateStr) return fallback;
@@ -75,6 +76,15 @@ export async function POST(req: NextRequest) {
       (u) => u.email.toLowerCase().trim() === matchAsSanta.recipientEmail.toLowerCase().trim()
     );
 
+    // Get mystery blurred avatar for your secret Santa (identity concealed!)
+    const santaUser = allUsers.find(
+      (u) => u.email.toLowerCase().trim() === matchAsRecipient.santaEmail.toLowerCase().trim()
+    );
+    const santaMysteryAvatar = await ensureMysteryAvatar(
+      matchAsRecipient.santaEmail,
+      santaUser?.avatar
+    );
+
     return NextResponse.json({
       success: true,
       currentUser: {
@@ -92,6 +102,7 @@ export async function POST(req: NextRequest) {
       },
       // Hints of who is YOUR Santa (identity concealed!)
       santaHints: matchAsRecipient.hints || [],
+      santaMysteryAvatar,
       wasViewedBefore: wasViewed,
     });
   } catch (error) {
