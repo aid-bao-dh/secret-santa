@@ -18,6 +18,7 @@ interface RevealModalProps {
       department: string;
       avatar: string;
       bio?: string;
+      questions?: { question: string; answer: string }[];
     };
     santaHints?: string[];
     santaMysteryAvatar?: string;
@@ -310,6 +311,42 @@ export default function RevealModal({ data, companyName = "GLOBAL SAFE", company
                           </div>
                         )}
 
+                        {/* Recipient's Preferences from Answered Questions */}
+                        {data.giftRecipient.questions && data.giftRecipient.questions.length > 0 ? (
+                          <div className="w-full mt-4 p-4 bg-stone-50 rounded-2xl text-left border border-stone-200">
+                            <div className="flex items-center gap-1.5 text-emerald-800 font-bold text-xs uppercase tracking-wider mb-2.5">
+                              <span>✨</span>
+                              <span>Manh Mối Sở Thích Của Bạn Ấy (Gợi Ý Chọn Quà):</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {data.giftRecipient.questions.map((q, idx) => (
+                                <div
+                                  key={idx}
+                                  className="bg-white p-2.5 rounded-xl border border-stone-200/90 shadow-2xs hover:border-emerald-300 transition"
+                                >
+                                  <div className="text-[10px] font-bold text-emerald-700 uppercase tracking-wide truncate">
+                                    {q.question}
+                                  </div>
+                                  <div className="text-xs sm:text-sm font-semibold text-stone-800 mt-0.5 leading-snug">
+                                    {q.answer}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          /* Fallback when questions haven't been collected yet */
+                          <div className="w-full mt-4 p-3.5 bg-amber-50/70 border border-amber-200/80 rounded-2xl text-left">
+                            <div className="flex items-center gap-1.5 text-amber-800 font-bold text-xs uppercase tracking-wider mb-1">
+                              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                              <span>Mẹo Nhỏ Cho Santa:</span>
+                            </div>
+                            <p className="text-xs text-stone-600 leading-relaxed">
+                              Đồng nghiệp chưa điền khảo sát sở thích. Bật mí: Bạn có thể chọn những món quà Giáng sinh thiết thực văn phòng (ly giữ nhiệt, bình nước, gối tựa lưng, nến thơm, tất Noel...) hoặc quan sát nhẹ bàn làm việc của bạn ấy nhé! 🎁
+                            </p>
+                          </div>
+                        )}
+
                         {/* Free Gift Budget Guide (< 200k) */}
                         <div className="w-full mt-4 p-4 bg-red-50/70 border border-red-200 rounded-2xl shadow-inner text-left">
                           <div className="flex items-center gap-2 text-red-700 font-bold text-xs uppercase tracking-wider mb-1.5">
@@ -348,9 +385,7 @@ export default function RevealModal({ data, companyName = "GLOBAL SAFE", company
                             <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/25 via-transparent to-transparent pointer-events-none" />
                           </>
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-4xl bg-emerald-700 text-white font-bold">
-                            🎅
-                          </div>
+                          <div className="w-full h-full flex items-center justify-center text-4xl bg-emerald-700 text-white font-bold">🎅</div>
                         )}
 
                         {/* Subtle red question mark center */}
@@ -362,14 +397,10 @@ export default function RevealModal({ data, companyName = "GLOBAL SAFE", company
                       </div>
 
                       {/* Detective / Top Secret Badge */}
-                      <span className="absolute -bottom-1 -right-1 px-2.5 py-0.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white text-[10px] font-black rounded-full border-2 border-white shadow-md flex items-center gap-1 tracking-wider uppercase">
-                        🕵️ Hồ sơ mật
-                      </span>
+                      <span className="absolute -bottom-1 -right-1 px-2.5 py-0.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white text-[10px] font-black rounded-full border-2 border-white shadow-md flex items-center gap-1 tracking-wider uppercase">🕵️ Hồ sơ mật</span>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl font-holiday font-black text-emerald-800 mt-1">
-                      Santa Bí Mật Của Bạn
-                    </h3>
+                    <h3 className="text-xl sm:text-2xl font-holiday font-black text-emerald-800 mt-1">Santa Bí Mật Của Bạn</h3>
                     <p className="text-stone-600 text-xs max-w-sm mx-auto mt-0.5 font-sans leading-relaxed">
                       Chân dung đã được <strong>làm mờ bảo mật</strong>! Hãy kết hợp bóng dáng với <strong>3 manh mối độc quyền</strong> bên dưới để truy tìm danh tính nhé! 🔍
                     </p>
@@ -413,7 +444,7 @@ export default function RevealModal({ data, companyName = "GLOBAL SAFE", company
                 ) : (
                   <>
                     <Download className="w-5 h-5" />
-                    <span>{isDownloading ? "Đang xuất bưu thiếp..." : "Tải Bưu Thiếp Nhiệm Vụ (Chuẩn Đẹp)"}</span>
+                    <span>{isDownloading ? "Đang xuất bưu thiếp..." : "Tải Bưu Thiếp Nhiệm Vụ"}</span>
                   </>
                 )}
               </button>

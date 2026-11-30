@@ -8,6 +8,7 @@ export interface CardExportData {
     department: string;
     avatar?: string;
     bio?: string;
+    questions?: { question: string; answer: string }[];
   };
   santaHints: string[];
   santaMysteryAvatar?: string;
@@ -315,7 +316,11 @@ export async function generateSecretSantaCard(data: CardExportData): Promise<str
 
   ctx.font = `600 15px ${fontPrimary}`;
   ctx.fillStyle = "#1c1917";
-  const bioLine = data.giftRecipient.bio
+  const prefQuestions = data.giftRecipient.questions || [];
+  const prefParts = prefQuestions.slice(0, 2).map((q) => `${q.question}: ${q.answer}`).join(" • ");
+  const bioLine = prefParts
+    ? `Sở thích: ${prefParts}`
+    : data.giftRecipient.bio
     ? `Đôi nét: ${data.giftRecipient.bio} — Tự do chọn món quà bất ngờ dưới 200.000đ nhé!`
     : "Mọi người tự do chọn một món quà bất ngờ, thú vị hoặc thiết thực trong khoảng giá trị dưới 200.000đ dành tặng đồng nghiệp nhé!";
   wrapText(bioLine, noteX + 18, noteY + 56, noteW - 36, 23, 3);

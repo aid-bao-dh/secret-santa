@@ -99,6 +99,7 @@ export async function POST(req: NextRequest) {
         department: recipientUser ? recipientUser.department : matchAsSanta.recipientDepartment,
         avatar: recipientUser?.avatar || "",
         bio: recipientUser?.bio || "",
+        questions: recipientUser?.questions || [],
       },
       // Hints of who is YOUR Santa (identity concealed!)
       santaHints: matchAsRecipient.hints || [],
