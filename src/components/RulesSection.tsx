@@ -12,7 +12,7 @@ function parseInlineMarkdown(text: string) {
   return tokens.map((token, idx) => {
     if (token.startsWith("**") && token.endsWith("**")) {
       return (
-        <strong key={idx} className="font-extrabold text-stone-900">
+        <strong key={idx} className="font-bold text-stone-900">
           {token.slice(2, -2)}
         </strong>
       );
@@ -29,58 +29,27 @@ function parseInlineMarkdown(text: string) {
 }
 
 function renderFormattedRules(raw: string) {
-  const lines = raw
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
-
-  let headerText: string | null = null;
-  const items: { num?: string; content: string }[] = [];
-
-  for (const line of lines) {
-    if (line.startsWith("#")) {
-      headerText = line.replace(/^#+\s*/, "");
-      continue;
-    }
-
-    const listMatch = line.match(/^(\d+)[\.\)]\s+(.*)/);
-    if (listMatch) {
-      items.push({ num: listMatch[1], content: listMatch[2] });
-    } else if (line.startsWith("- ") || line.startsWith("* ") || line.startsWith("• ")) {
-      items.push({ content: line.replace(/^[-*•]\s*/, "") });
-    } else {
-      items.push({ content: line });
-    }
-  }
-
   return (
-    <div className="space-y-3">
-      {headerText && (
-        <div className="text-center sm:text-left font-black text-red-700 text-sm sm:text-base pb-2 border-b border-red-100 flex items-center gap-2">
-          <span>📜</span>
-          <span>{headerText}</span>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 gap-2.5">
-        {items.map((item, idx) => (
-          <div
-            key={idx}
-            className="flex items-start gap-3 p-3 sm:p-3.5 bg-stone-50/80 hover:bg-stone-100/80 border border-stone-200/90 rounded-2xl transition shadow-xs"
-          >
-            {item.num ? (
-              <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs mt-0.5">
-                {item.num}
-              </span>
-            ) : (
-              <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 mt-2 ml-1" />
-            )}
-            <div className="text-xs sm:text-sm text-stone-700 leading-relaxed flex-1">
-              {parseInlineMarkdown(item.content)}
-            </div>
-          </div>
-        ))}
-      </div>
+    <div className="bg-stone-50/90 p-5 sm:p-7 rounded-2xl border border-stone-200/90 shadow-inner text-xs sm:text-sm text-stone-700 leading-relaxed space-y-2">
+      {raw.split("\n").map((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          return <div key={idx} className="h-1.5" />;
+        }
+        if (trimmed.startsWith("#")) {
+          return (
+            <h3 key={idx} className="font-bold text-red-800 text-sm sm:text-base pt-1 pb-0.5 border-b border-red-100 flex items-center gap-1.5">
+              <span>📜</span>
+              <span>{trimmed.replace(/^#+\s*/, "")}</span>
+            </h3>
+          );
+        }
+        return (
+          <p key={idx} className="leading-relaxed">
+            {parseInlineMarkdown(trimmed)}
+          </p>
+        );
+      })}
     </div>
   );
 }
