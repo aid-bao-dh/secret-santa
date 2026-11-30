@@ -8,10 +8,7 @@ interface ChristmasMusicPlayerProps {
   className?: string;
 }
 
-export default function ChristmasMusicPlayer({
-  autoPlay = true,
-  className = "",
-}: ChristmasMusicPlayerProps) {
+export default function ChristmasMusicPlayer({ autoPlay = true, className = "" }: ChristmasMusicPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const userMutedRef = useRef(false);
@@ -106,34 +103,21 @@ export default function ChristmasMusicPlayer({
   return (
     <div className={`inline-flex items-center ${className}`}>
       {/* Hidden Audio Element */}
-      <audio
-        ref={audioRef}
-        src="/assets/christmas-bgm.mp3"
-        loop
-        preload="auto"
-      />
+      <audio ref={audioRef} src="/assets/christmas-bgm.mp3" loop preload="auto" />
 
       {/* Music Toggle Button */}
       <button
         onClick={togglePlay}
         className={`flex items-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-3 rounded-xl border text-xs font-bold transition shadow-xs active:scale-95 cursor-pointer ${
-          isPlaying
-            ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-800 shadow-emerald-500/10"
-            : "bg-stone-100 hover:bg-stone-200 border-stone-300 text-stone-600"
+          isPlaying ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-800 shadow-emerald-500/10" : "bg-stone-100 hover:bg-stone-200 border-stone-300 text-stone-600"
         }`}
         title={isPlaying ? "Tạm dừng nhạc Giáng Sinh" : "Bật nhạc Giáng Sinh"}
         aria-label={isPlaying ? "Tạm dừng nhạc Giáng Sinh" : "Bật nhạc Giáng Sinh"}
       >
         {isPlaying ? (
           <>
-            <Volume2 className="w-4 h-4 text-emerald-600 animate-pulse shrink-0" />
-            <span className="hidden sm:inline">Nhạc Noel</span>
-            {/* Animated Equalizer Soundwaves */}
-            <span className="flex items-end gap-[2px] h-3 ml-0.5" aria-hidden="true">
-              <span className="w-[3px] bg-emerald-600 rounded-full animate-music-bar-1" />
-              <span className="w-[3px] bg-emerald-600 rounded-full animate-music-bar-2" />
-              <span className="w-[3px] bg-emerald-600 rounded-full animate-music-bar-3" />
-            </span>
+            <Volume2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="hidden sm:inline">Tắt Nhạc</span>
           </>
         ) : (
           <>
