@@ -7,6 +7,84 @@ interface RulesSectionProps {
   className?: string;
 }
 
+function parseInlineMarkdown(text: string) {
+  const tokens = text.split(/(\*\*.*?\*\*|\*[^*]+?\*)/g);
+  return tokens.map((token, idx) => {
+    if (token.startsWith("**") && token.endsWith("**")) {
+      return (
+        <strong key={idx} className="font-extrabold text-stone-900">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (token.startsWith("*") && token.endsWith("*")) {
+      return (
+        <em key={idx} className="italic text-stone-800 font-medium">
+          {token.slice(1, -1)}
+        </em>
+      );
+    }
+    return token;
+  });
+}
+
+function renderFormattedRules(raw: string) {
+  const lines = raw
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let headerText: string | null = null;
+  const items: { num?: string; content: string }[] = [];
+
+  for (const line of lines) {
+    if (line.startsWith("#")) {
+      headerText = line.replace(/^#+\s*/, "");
+      continue;
+    }
+
+    const listMatch = line.match(/^(\d+)[\.\)]\s+(.*)/);
+    if (listMatch) {
+      items.push({ num: listMatch[1], content: listMatch[2] });
+    } else if (line.startsWith("- ") || line.startsWith("* ") || line.startsWith("• ")) {
+      items.push({ content: line.replace(/^[-*•]\s*/, "") });
+    } else {
+      items.push({ content: line });
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {headerText && (
+        <div className="text-center sm:text-left font-black text-red-700 text-sm sm:text-base pb-2 border-b border-red-100 flex items-center gap-2">
+          <span>📜</span>
+          <span>{headerText}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-2.5">
+        {items.map((item, idx) => (
+          <div
+            key={idx}
+            className="flex items-start gap-3 p-3 sm:p-3.5 bg-stone-50/80 hover:bg-stone-100/80 border border-stone-200/90 rounded-2xl transition shadow-xs"
+          >
+            {item.num ? (
+              <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs mt-0.5">
+                {item.num}
+              </span>
+            ) : (
+              <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 mt-2 ml-1" />
+            )}
+            <div className="text-xs sm:text-sm text-stone-700 leading-relaxed flex-1">
+              {parseInlineMarkdown(item.content)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function RulesSection({ customRules, className = "" }: RulesSectionProps) {
   return (
     <section className={`w-full ${className}`}>
@@ -26,7 +104,7 @@ export default function RulesSection({ customRules, className = "" }: RulesSecti
         </div>
 
         {customRules ? (
-          <div className="prose max-w-none text-stone-800 leading-relaxed whitespace-pre-line bg-stone-50 p-6 rounded-2xl border border-stone-200 shadow-inner">{customRules}</div>
+          renderFormattedRules(customRules)
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Rule 1 - Red */}

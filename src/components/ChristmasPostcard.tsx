@@ -378,7 +378,7 @@ export default function ChristmasPostcard({
                             </h4>
                           );
                         }
-                        const parts = trimmed.split(/(\*\*.*?\*\*)/g);
+                        const parts = trimmed.split(/(\*\*.*?\*\*|\*[^*]+?\*)/g);
                         return (
                           <p key={idx} className="leading-snug">
                             {parts.map((part, pIdx) => {
@@ -387,6 +387,13 @@ export default function ChristmasPostcard({
                                   <strong key={pIdx} className="font-bold text-stone-900">
                                     {part.slice(2, -2)}
                                   </strong>
+                                );
+                              }
+                              if (part.startsWith("*") && part.endsWith("*")) {
+                                return (
+                                  <em key={pIdx} className="italic text-stone-800 font-medium">
+                                    {part.slice(1, -1)}
+                                  </em>
                                 );
                               }
                               return part;
