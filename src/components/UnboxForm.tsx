@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import confetti from "canvas-confetti";
 import { Gift, Lock, Mail, Sparkles, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import RevealModal from "./RevealModal";
@@ -25,6 +25,38 @@ export interface RevealData {
   wasViewedBefore?: boolean;
   notMatchedYet?: boolean;
   message?: string;
+}
+
+function subscribeSession(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("ss-session-change", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("ss-session-change", callback);
+  };
+}
+
+function getSessionSnapshot() {
+  try {
+    return sessionStorage.getItem("ss_user_data");
+  } catch {
+    return null;
+  }
+}
+
+export function useStoredRevealData() {
+  const raw = useSyncExternalStore(subscribeSession, getSessionSnapshot, () => undefined);
+  return useMemo((): RevealData | null | undefined => {
+    if (!raw) return raw === undefined ? undefined : null;
+    try {
+      const data = JSON.parse(raw) as RevealData | null;
+      return typeof data?.currentUser?.name === "string" &&
+        typeof data.currentUser.email === "string" &&
+        typeof data.currentUser.department === "string" ? data : null;
+    } catch {
+      return null;
+    }
+  }, [raw]);
 }
 
 interface UnboxFormProps {

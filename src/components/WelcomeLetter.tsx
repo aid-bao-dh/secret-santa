@@ -16,7 +16,7 @@ interface WelcomeLetterProps {
   onClose?: () => void;
 }
 
-function formatDayMonth(dateStr?: string, fallback = "27/11"): string {
+export function formatDayMonth(dateStr?: string, fallback = "27/11"): string {
   if (!dateStr) return fallback;
   const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return match ? `${match[3]}/${match[2]}` : fallback;

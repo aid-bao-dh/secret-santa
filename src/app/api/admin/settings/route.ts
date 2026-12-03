@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { verifyAdminToken } from "@/lib/adminAuth";
 import { getSettings, updateSettings } from "@/lib/db";
+import { vietnamTime } from "@/lib/survey";
+import type { ISettings } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +24,26 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const allowed: Record<string, unknown> = {};
+    const current = await getSettings();
+    const allowed: Partial<ISettings> = {};
+    if (body.surveyQuestions !== undefined) {
+      const questions: unknown = body.surveyQuestions;
+      if (!Array.isArray(questions) || questions.length < 1 || questions.length > 30 ||
+        !questions.every((q): q is string => typeof q === "string" && q.trim().length > 0 && q.trim().length <= 200) ||
+        new Set(questions.map((q) => q.trim())).size !== questions.length) {
+        return NextResponse.json({ success: false, message: "Cần 1–30 câu hỏi khác nhau, mỗi câu tối đa 200 ký tự." }, { status: 400 });
+      }
+      allowed.surveyQuestions = questions.map((q) => q.trim());
+    }
+    if (body.surveyDeadline !== undefined) {
+      if (typeof body.surveyDeadline !== "string") return NextResponse.json({ success: false, message: "Hạn khảo sát không hợp lệ." }, { status: 400 });
+      allowed.surveyDeadline = body.surveyDeadline;
+    }
+    const deadline = allowed.surveyDeadline ?? current.surveyDeadline;
+    const reveal = vietnamTime(typeof body.revealDate === "string" ? body.revealDate : current.revealDate);
+    if (!Number.isFinite(reveal) || (deadline && !(vietnamTime(deadline) < reveal))) {
+      return NextResponse.json({ success: false, message: "Giờ mở cổng phải hợp lệ và sau hạn khảo sát (giờ Việt Nam)." }, { status: 400 });
+    }
     if (typeof body.rules === "string") allowed.rules = body.rules;
     if (typeof body.eventDate === "string") allowed.eventDate = body.eventDate;
     if (typeof body.revealDate === "string") allowed.revealDate = body.revealDate;

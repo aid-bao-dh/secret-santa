@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Lock, Users, Shuffle, RefreshCw, Download, Upload, Trash2, CheckCircle2, AlertCircle, Database, ArrowLeft, Sparkles, FileSpreadsheet, Save } from "lucide-react";
 import { IUser, IMatch, ISettings } from "@/lib/types";
+import { DEFAULT_SURVEY_QUESTIONS, surveySubmitted } from "@/lib/survey";
 import { downloadSampleTemplate, exportMasterExcel, parseUsersFromExcelBuffer } from "@/lib/excelHelper";
 
 interface AdminStats {
@@ -50,6 +51,9 @@ export default function AdminPage() {
 
   // Settings editing
   const [rulesDraft, setRulesDraft] = useState<string>("");
+  const [surveyDeadlineDraft, setSurveyDeadlineDraft] = useState("");
+  const [surveyQuestionsDraft, setSurveyQuestionsDraft] = useState("");
+  const [surveyQuestions, setSurveyQuestions] = useState(DEFAULT_SURVEY_QUESTIONS);
   const [revealDateDraft, setRevealDateDraft] = useState<string>("");
   const [eventDateDraft, setEventDateDraft] = useState<string>("");
   const [companyNameDraft, setCompanyNameDraft] = useState<string>("");
@@ -73,6 +77,10 @@ export default function AdminPage() {
     setStats(data.stats || { totalUsers: 0, totalMatched: 0, viewedCount: 0 });
     if (data.settings) {
       setRulesDraft(data.settings.rules || "");
+      const questions = data.settings.surveyQuestions ?? DEFAULT_SURVEY_QUESTIONS;
+      setSurveyQuestions(questions);
+      setSurveyQuestionsDraft(questions.join("\n"));
+      setSurveyDeadlineDraft(toDateTimeLocal(data.settings.surveyDeadline, ""));
       setRevealDateDraft(toDateTimeLocal(data.settings.revealDate, "2026-11-27T00:00"));
       setEventDateDraft(toDateTimeLocal(data.settings.eventDate, "2026-12-24T18:00"));
       setCompanyNameDraft(data.settings.companyName || "GLOBAL SAFE");
@@ -347,6 +355,8 @@ export default function AdminPage() {
         body: JSON.stringify({
           rules: rulesDraft,
           revealDate: toIsoSeconds(revealDateDraft),
+          surveyDeadline: toIsoSeconds(surveyDeadlineDraft),
+          surveyQuestions: surveyQuestionsDraft.split("\n").map((question) => question.trim()).filter(Boolean),
           eventDate: toIsoSeconds(eventDateDraft),
           companyName: companyNameDraft,
           companyLogo: companyLogoDraft,
@@ -620,6 +630,7 @@ export default function AdminPage() {
                             <div>
                               <div className="font-bold text-stone-900">{u.name}</div>
                               <div className="text-stone-500 text-xs">{u.email}</div>
+                              <div className="text-stone-600 text-xs">{surveySubmitted(u, surveyQuestions) ? "Đã gửi khảo sát" : "Chưa gửi đủ khảo sát"}</div>
                             </div>
                           </div>
                         </td>
@@ -746,6 +757,16 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              <div className="grid gap-3">
+                <label className="grid gap-1 font-semibold text-stone-800">Hạn chốt khảo sát (giờ Việt Nam)
+                  <input type="datetime-local" value={surveyDeadlineDraft} onChange={(e) => setSurveyDeadlineDraft(e.target.value)} className="rounded-xl border border-stone-300 p-2" />
+                </label>
+                <p className="text-sm text-stone-600">Để trống để tắt khảo sát. Hạn chốt phải trước giờ mở cổng.</p>
+                <label className="grid gap-1 font-semibold text-stone-800">Câu hỏi khảo sát (mỗi dòng một câu)
+                  <textarea rows={8} value={surveyQuestionsDraft} onChange={(e) => setSurveyQuestionsDraft(e.target.value)} className="rounded-xl border border-stone-300 p-2" />
+                </label>
+                <p className="text-sm text-stone-600">Sửa nội dung câu hỏi sẽ yêu cầu thành viên trả lời lại câu đó. Nên chốt bộ câu hỏi trước khi gửi link khảo sát.</p>
+              </div>
               <button onClick={handleSaveSettings} disabled={isLoading} className="py-3 px-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl transition flex items-center gap-2 shadow-sm">
                 <Save className="w-4 h-4" />
                 <span>Lưu Thay Đổi Cài Đặt</span>

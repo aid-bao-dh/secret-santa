@@ -11,7 +11,7 @@ async function main() {
   }
 
   const wb = XLSX.readFile(excelPath);
-  const rows = XLSX.utils.sheet_to_json<Record<string, any>>(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[wb.SheetNames[0]], { defval: "" });
 
   console.log(`Processing mystery avatars for ${rows.length} employees...`);
   let count = 0;

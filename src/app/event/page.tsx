@@ -1,10 +1,13 @@
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
+import { revealIsOpen } from "@/lib/survey";
 import { getSettings } from "@/lib/db";
 import EventClient from "./EventClient";
 
 export default async function EventPage() {
   await connection();
   const settings = await getSettings();
+  if (!revealIsOpen(settings.revealDate)) redirect("/");
 
   return (
     <EventClient
@@ -18,3 +21,4 @@ export default async function EventPage() {
     />
   );
 }
+

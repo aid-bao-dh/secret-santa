@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminToken } from "@/lib/adminAuth";
-import { getUsers, saveMatches, clearMatches } from "@/lib/db";
+import { getSettings, getUsers, saveMatches, clearMatches } from "@/lib/db";
+import { DEFAULT_SURVEY_QUESTIONS, surveyIsOpen } from "@/lib/survey";
 import { generateMatches } from "@/lib/matching";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,10 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const settings = await getSettings();
+    if (surveyIsOpen(settings)) {
+      return NextResponse.json({ success: false, message: "Hãy chốt khảo sát trước khi ghép cặp." }, { status: 409 });
+    }
     const users = await getUsers();
     if (users.length < 2) {
       return NextResponse.json(
@@ -19,7 +24,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = generateMatches(users);
+    const questions = new Set(settings.surveyQuestions ?? DEFAULT_SURVEY_QUESTIONS);
+    const result = generateMatches(users.map((user) => user.surveySubmittedAt ? {
+      ...user,
+      questions: user.questions.filter(({ question }) => questions.has(question)),
+    } : user));
     if (!result.success) {
       return NextResponse.json(
         { success: false, message: result.warnings?.[0] || "Ghép cặp thất bại." },

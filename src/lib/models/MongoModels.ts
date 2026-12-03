@@ -9,6 +9,7 @@ export interface IUserDoc extends Document {
   bio?: string;
   wishlist?: string;
   questions: { question: string; answer: string }[];
+  surveySubmittedAt?: Date;
   hasViewed: boolean;
   viewedAt?: Date;
   createdAt: Date;
@@ -32,6 +33,8 @@ export interface ISettingsDoc extends Document {
   rules: string;
   eventDate: string;
   revealDate: string;
+  surveyDeadline?: string;
+  surveyQuestions?: string[];
   companyDomain?: string;
   companyName?: string;
   companyLogo?: string;
@@ -53,6 +56,7 @@ const UserSchema = new Schema<IUserDoc>(
         answer: { type: String, required: true },
       },
     ],
+    surveySubmittedAt: Date,
     hasViewed: { type: Boolean, default: false },
     viewedAt: { type: Date },
   },
@@ -80,6 +84,8 @@ const SettingsSchema = new Schema<ISettingsDoc>({
   rules: { type: String, default: "" },
   eventDate: { type: String, default: "2026-12-24T18:00:00" },
   revealDate: { type: String, default: "2026-11-27T00:00:00" },
+  surveyDeadline: String,
+  surveyQuestions: { type: [String], default: undefined },
   companyDomain: { type: String, default: "" },
   companyName: { type: String, default: "GLOBAL SAFE" },
   companyLogo: { type: String, default: "/assets/logo.png" },

@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { constants } from "node:fs";
+import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const dir = await mkdtemp(join(tmpdir(), "secret-santa-check-"));
+let child;
+try {
+  for (const file of ["src", "package.json", "tsconfig.json", "next.config.ts"]) {
+    await cp(join(root, file), join(dir, file), { recursive: true });
+  }
+  await cp(join(root, "node_modules"), join(dir, "node_modules"), { recursive: true, mode: constants.COPYFILE_FICLONE, verbatimSymlinks: true });
+  await mkdir(join(dir, "data"));
+  const credentials = { email: "one@example.test", phoneLast4: "0012" };
+  await writeFile(join(dir, "data/secret_santa.json"), JSON.stringify({
+    users: [
+      { id: "one", name: "One", department: "A", questions: [], ...credentials },
+      { id: "two", name: "Two", department: "B", questions: [], email: "two@example.test", phoneLast4: "0034" },
+    ],
+    matches: [],
+  }));
+  const socket = createServer();
+  socket.listen(0, "127.0.0.1");
+  await once(socket, "listening");
+  const { port } = socket.address();
+  await new Promise((resolve) => socket.close(resolve));
+  const password = "local-integration-check-only";
+  child = spawn(process.execPath, [join(dir, "node_modules/next/dist/bin/next"), "dev", "--hostname", "127.0.0.1", "--port", String(port)], {
+    cwd: dir,
+    env: { ...process.env, MONGODB_URI: "", ADMIN_PASSWORD: password, NEXT_TELEMETRY_DISABLED: "1" },
+    stdio: ["ignore", "inherit", "inherit"],
+  });
+  const origin = `http://127.0.0.1:${port}`;
+  const get = (path) => fetch(`${origin}${path}`, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+  const post = (path, body, admin = false) => fetch(`${origin}${path}`, {
+    method: "POST", signal: AbortSignal.timeout(60_000),
+    headers: { "Content-Type": "application/json", ...(admin && { Authorization: `Bearer ${password}` }) },
+    body: JSON.stringify(body),
+  });
+  let ready = false;
+  for (let attempt = 0; attempt < 100 && child.exitCode === null; attempt++) {
+    const response = await get("/api/admin/settings").catch(() => null);
+    if (response?.ok) { ready = true; break; }
+    await setTimeout(150);
+  }
+  assert.ok(ready, "Next.js did not start");
+
+  const settings = "/api/admin/settings";
+  const match = "/api/admin/match";
+  const survey = "/api/survey";
+  const reveal = "/api/auth/reveal";
+  const time = (offset) => new Date(Date.now() + offset).toISOString();
+  const questions = ["Màu yêu thích?", "Món yêu thích?"];
+  assert.equal((await post(settings, { surveyQuestions: ["Trùng", "Trùng"] }, true)).status, 400);
+  assert.equal((await post(settings, { surveyDeadline: time(7_200_000), revealDate: time(3_600_000) }, true)).status, 400);
+  assert.equal((await post(settings, { revealDate: time(7_200_000), surveyDeadline: "" }, true)).status, 200);
+  assert.match(await (await get("/")).text(), /href="\/survey"/);
+  const disabledSurvey = await (await get("/survey")).text();
+  assert.match(disabledSurvey, /Ban tổ chức chưa bật khảo sát/);
+  assert.doesNotMatch(disabledSurvey, /<input/);
+  assert.equal((await post(settings, { surveyQuestions: questions, surveyDeadline: time(3_600_000) }, true)).status, 200);
+  const lobby = await (await get("/")).text();
+  assert.match(lobby, /href="\/survey"/);
+  const surveyPage = await get("/survey");
+  assert.equal(surveyPage.status, 200);
+  assert.match(await surveyPage.text(), /Mở khảo sát/);
+  for (const path of ["/event", "/mission"]) {
+    const response = await get(path);
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get("location"), "/");
+  }
+  assert.equal((await post(reveal, credentials)).status, 403);
+  assert.equal((await post(survey, { ...credentials, phoneLast4: "9999" })).status, 401);
+  assert.equal((await post(match, {}, true)).status, 409);
+  assert.deepEqual((await (await post(survey, credentials)).json()).questions, questions);
+  assert.equal((await post(survey, { ...credentials, questions, answers: ["Đỏ", " "] })).status, 400);
+  assert.equal((await post(survey, { ...credentials, questions, answers: ["Đỏ", "Phở"] })).status, 200);
+  assert.deepEqual((await (await post(survey, credentials)).json()).answers, ["Đỏ", "Phở"]);
+  const dashboard = await (await fetch(`${origin}/api/admin/data`, { headers: { Authorization: `Bearer ${password}` } })).json();
+  assert.ok(dashboard.users.find((user) => user.email === credentials.email).surveySubmittedAt);
+  assert.equal((await post(settings, { surveyQuestions: [questions[0], "Đồ uống?"] }, true)).status, 200);
+  assert.equal((await post(survey, { ...credentials, questions, answers: ["Xanh", "Phở"] })).status, 409);
+  const revised = (await (await post(survey, credentials)).json());
+  assert.deepEqual(revised.answers, ["Đỏ", ""]);
+  assert.equal((await post(survey, { ...credentials, questions: revised.questions, answers: ["Xanh", "Trà"] })).status, 200);
+  assert.equal((await post(settings, { surveyDeadline: time(-7_200_000) }, true)).status, 200);
+  const expired = await post(survey, credentials);
+  assert.equal(expired.status, 403);
+  assert.match((await expired.json()).message, /Đã hết hạn/);
+  assert.match(await (await get("/survey")).text(), /Đã hết hạn gửi câu trả lời khảo sát/);
+  assert.match(await (await get("/")).text(), /href="\/survey"/);
+  assert.equal((await post(match, {}, true)).status, 200);
+  assert.equal((await post(reveal, credentials)).status, 403);
+  assert.equal((await post(settings, { revealDate: time(-3_600_000) }, true)).status, 200);
+  const result = await (await post(reveal, { email: "two@example.test", phoneLast4: "0034" })).json();
+  assert.equal(result.giftRecipient.name, "One");
+  assert.deepEqual(new Set(result.santaHints), new Set(["Màu yêu thích?: Xanh", "Đồ uống?: Trà"]));
+  console.log("Survey flow passed: lobby, deadline, question changes, matching, reveal.");
+} finally {
+  if (child && child.exitCode === null) {
+    child.kill();
+    await once(child, "exit");
+  }
+  await rm(dir, { recursive: true, force: true });
+}

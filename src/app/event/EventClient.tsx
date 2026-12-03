@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import { Gift, ArrowRight, ShieldCheck } from "lucide-react";
-import { RevealData } from "@/components/UnboxForm";
+import { useStoredRevealData } from "@/components/UnboxForm";
 import { playChristmasChime } from "@/components/WelcomeLetter";
 import SnowEffect from "@/components/SnowEffect";
 import FairyLights from "@/components/FairyLights";
@@ -24,30 +24,13 @@ interface EventClientProps {
   };
 }
 
-const emptySubscribe = () => () => {};
-
 export default function EventClient({ settings }: EventClientProps) {
   const router = useRouter();
-  const [userData, setUserData] = useState<RevealData | null>(null);
-
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
+  const userData = useStoredRevealData();
 
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem("ss_user_data");
-      if (!raw) {
-        router.replace("/");
-        return;
-      }
-      setUserData(JSON.parse(raw) as RevealData);
-    } catch {
-      router.replace("/");
-    }
-  }, [router]);
+    if (userData === null) router.replace("/");
+  }, [router, userData]);
 
   const handleOpenMission = () => {
     playChristmasChime();
@@ -64,13 +47,14 @@ export default function EventClient({ settings }: EventClientProps) {
     try {
       sessionStorage.removeItem("ss_user_data");
       sessionStorage.removeItem("ss_flow_step");
+      window.dispatchEvent(new Event("ss-session-change"));
     } catch {
       // ignore
     }
     router.push("/");
   };
 
-  if (!mounted || !userData) {
+  if (!userData) {
     return (
       <div className="min-h-screen bg-[#FAF7F0] flex items-center justify-center">
         <div className="text-center p-6">
@@ -240,3 +224,4 @@ export default function EventClient({ settings }: EventClientProps) {
     </main>
   );
 }
+

@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { IUser, IMatch, ISettings } from "./types";
 import { UserModel, MatchModel, SettingsModel } from "./models/MongoModels";
+import { DEFAULT_SURVEY_QUESTIONS } from "./survey";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -25,6 +26,7 @@ const DEFAULT_SETTINGS: ISettings = {
 5. **Thăm hình phạt**: Ai không chuẩn bị quà đúng hạn hoặc đoán sai danh tính Santa của mình tại buổi tiệc sẽ phải quay **Vòng Quay Hình Phạt**! 🎉`,
   eventDate: "2026-12-24T18:00:00",
   revealDate: "2026-11-27T00:00:00",
+  surveyQuestions: DEFAULT_SURVEY_QUESTIONS,
   companyDomain: "",
   companyName: "GLOBAL SAFE",
   companyLogo: "/assets/logo.png",
@@ -78,6 +80,7 @@ function writeLocalData(data: LocalData) {
     fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
   } catch (error) {
     console.error("Error writing local db file:", error);
+    throw error;
   }
 }
 
@@ -126,6 +129,7 @@ interface LeanUser {
   bio?: string;
   wishlist?: string;
   questions?: { question: string; answer: string }[];
+  surveySubmittedAt?: Date | string;
   hasViewed?: boolean;
   viewedAt?: Date | string;
   createdAt?: Date | string;
@@ -149,6 +153,8 @@ interface LeanSettings {
   rules?: string;
   eventDate?: string;
   revealDate?: string;
+  surveyDeadline?: string;
+  surveyQuestions?: string[];
   companyDomain?: string;
   companyName?: string;
   companyLogo?: string;
@@ -169,6 +175,7 @@ export async function getUsers(): Promise<IUser[]> {
       bio: doc.bio || "",
       wishlist: doc.wishlist || "",
       questions: doc.questions || [],
+      surveySubmittedAt: toIsoSafe(doc.surveySubmittedAt),
       hasViewed: doc.hasViewed || false,
       viewedAt: toIsoSafe(doc.viewedAt),
       createdAt: toIsoSafe(doc.createdAt),
@@ -193,6 +200,7 @@ export async function getUserByEmail(email: string): Promise<IUser | null> {
       bio: doc.bio || "",
       wishlist: doc.wishlist || "",
       questions: doc.questions || [],
+      surveySubmittedAt: toIsoSafe(doc.surveySubmittedAt),
       hasViewed: doc.hasViewed || false,
       viewedAt: toIsoSafe(doc.viewedAt),
       createdAt: toIsoSafe(doc.createdAt),
@@ -200,6 +208,20 @@ export async function getUserByEmail(email: string): Promise<IUser | null> {
   }
   const users = readLocalData().users;
   return users.find((u) => u.email.toLowerCase().trim() === cleanEmail) || null;
+}
+
+export async function saveSurvey(email: string, questions: IUser["questions"]) {
+  const surveySubmittedAt = new Date().toISOString();
+  if (await isMongoAvailable()) {
+    const result = await UserModel.updateOne({ email }, { $set: { questions, surveySubmittedAt } }, { runValidators: true });
+    if (!result.matchedCount) throw new Error("Survey participant no longer exists");
+    return;
+  }
+  const data = readLocalData();
+  const user = data.users.find((user) => user.email.trim().toLowerCase() === email);
+  if (!user) throw new Error("Survey participant no longer exists");
+  Object.assign(user, { questions, surveySubmittedAt });
+  writeLocalData(data);
 }
 
 export async function markUserViewed(email: string): Promise<void> {
@@ -406,6 +428,8 @@ export async function getSettings(): Promise<ISettings> {
       rules: doc?.rules || DEFAULT_SETTINGS.rules,
       eventDate: doc?.eventDate || DEFAULT_SETTINGS.eventDate,
       revealDate: doc?.revealDate || DEFAULT_SETTINGS.revealDate,
+      surveyDeadline: doc?.surveyDeadline,
+      surveyQuestions: doc?.surveyQuestions ?? DEFAULT_SURVEY_QUESTIONS,
       companyDomain: doc?.companyDomain || "",
       companyName: doc?.companyName || DEFAULT_SETTINGS.companyName,
       companyLogo: doc?.companyLogo ?? DEFAULT_SETTINGS.companyLogo,
@@ -431,6 +455,8 @@ export async function updateSettings(partial: Partial<ISettings>): Promise<ISett
       rules: updated?.rules || DEFAULT_SETTINGS.rules,
       eventDate: updated?.eventDate || DEFAULT_SETTINGS.eventDate,
       revealDate: updated?.revealDate || DEFAULT_SETTINGS.revealDate,
+      surveyDeadline: updated?.surveyDeadline,
+      surveyQuestions: updated?.surveyQuestions ?? DEFAULT_SURVEY_QUESTIONS,
       companyDomain: updated?.companyDomain || "",
       companyName: updated?.companyName || DEFAULT_SETTINGS.companyName,
       companyLogo: updated?.companyLogo ?? DEFAULT_SETTINGS.companyLogo,

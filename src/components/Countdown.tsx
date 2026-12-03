@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
+import { vietnamTime } from "@/lib/survey";
 
 interface CountdownProps {
   revealDate?: string;
   eventDate?: string;
+  variant?: "lobby";
 }
 
 function formatDayMonth(dateStr?: string, fallback = "27/11"): string {
@@ -20,6 +22,7 @@ function formatDayMonth(dateStr?: string, fallback = "27/11"): string {
 export default function Countdown({
   revealDate = "2026-11-27T00:00:00",
   eventDate = "2026-12-24T18:00:00",
+  variant,
 }: CountdownProps) {
   const [state, setState] = useState<{
     days: number;
@@ -38,8 +41,8 @@ export default function Countdown({
   useEffect(() => {
     function calculate() {
       const now = Date.now();
-      const revealMs = new Date(revealDate).getTime();
-      const eventMs = eventDate ? new Date(eventDate).getTime() : NaN;
+      const revealMs = vietnamTime(revealDate);
+      const eventMs = vietnamTime(eventDate);
 
       let targetMs = revealMs;
       let phase: "before_reveal" | "before_event" | "done" = "before_reveal";
@@ -67,6 +70,22 @@ export default function Countdown({
     const interval = setInterval(calculate, 1000);
     return () => clearInterval(interval);
   }, [revealDate, eventDate]);
+
+  if (variant === "lobby") {
+    if (state.phase !== "before_reveal") {
+      return <p role="status" className="mt-5 font-bold">Đã đến giờ mở cổng.</p>;
+    }
+    return (
+      <dl className="mt-6 grid grid-cols-4 gap-1.5 sm:gap-2">
+        {([[state.days, "Ngày"], [state.hours, "Giờ"], [state.minutes, "Phút"], [state.seconds, "Giây"]] as const).map(([value, label]) => (
+          <div key={label} className="flex min-w-0 flex-col-reverse items-center gap-1 rounded-xl bg-[#142c25] px-1 py-3 text-[#fff5e5]">
+            <dt className="text-[11px] font-medium text-[#f4ddac]">{label}</dt>
+            <dd className="text-2xl font-black tabular-nums sm:text-3xl">{String(value).padStart(2, "0")}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
 
   const activeLabel =
     state.phase === "before_reveal"

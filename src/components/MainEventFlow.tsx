@@ -161,6 +161,7 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
               companyName={companyName}
               companyLogo={companyLogo}
               customRules={settings.rules}
+              eventDate={eventDate}
               currentUser={userData?.currentUser}
               onClose={() => setIsReopeningPostcard(false)}
               onSuccess={() => setIsReopeningPostcard(false)}
@@ -203,6 +204,7 @@ export default function MainEventFlow({ settings }: MainEventFlowProps) {
                 companyName={companyName}
                 companyLogo={companyLogo}
                 customRules={settings.rules}
+                eventDate={eventDate}
                 onSuccess={handleLoginSuccess}
               />
             </div>

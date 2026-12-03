@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
 import {
@@ -178,28 +178,6 @@ export default function PenaltyPage() {
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
-
-  // Keyboard shortcut: Space to spin, F to toggle fullscreen
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        if (selectedPenalty) {
-          setSelectedPenalty(null);
-        } else if (!isSpinning) {
-          spin();
-        }
-      } else if (e.key === "f" || e.key === "F") {
-        e.preventDefault();
-        toggleFullscreen();
-      } else if (e.key === "Escape" && selectedPenalty) {
-        setSelectedPenalty(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isSpinning, selectedPenalty]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -435,6 +413,30 @@ export default function PenaltyPage() {
 
     requestAnimationFrame(animate);
   };
+
+  // Keyboard shortcut: Space to spin, F to toggle fullscreen
+  const onShortcut = useEffectEvent((e: KeyboardEvent) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (selectedPenalty) {
+        setSelectedPenalty(null);
+      } else if (!isSpinning) {
+        spin();
+      }
+    } else if (e.key === "f" || e.key === "F") {
+      e.preventDefault();
+      toggleFullscreen();
+    } else if (e.key === "Escape" && selectedPenalty) {
+      setSelectedPenalty(null);
+    }
+  });
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => onShortcut(e);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const addPenalty = () => {
     if (!newPenalty.trim()) return;

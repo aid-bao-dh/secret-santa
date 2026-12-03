@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserByEmail, getMatchForSanta, getMatchForRecipient, getUsers, getSettings, markUserViewed } from "@/lib/db";
 import { ensureMysteryAvatar } from "@/lib/avatarBlur";
+import { revealIsOpen } from "@/lib/survey";
 
 function formatDayMonth(dateStr?: string, fallback = "27/11"): string {
   if (!dateStr) return fallback;
@@ -10,6 +11,10 @@ function formatDayMonth(dateStr?: string, fallback = "27/11"): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const settings = await getSettings();
+    if (!revealIsOpen(settings.revealDate)) {
+      return NextResponse.json({ success: false, message: "Cổng Secret Santa chưa mở." }, { status: 403 });
+    }
     const body = await req.json();
     const { email, phoneLast4 } = body;
 
@@ -28,7 +33,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          message: "Email này không có trong danh sách tham gia Secret Santa. Vui lòng liên hệ BTC (Linh/Bảo/Nhi) để kiểm tra.",
+          message: "Email này không có trong danh sách tham gia Secret Santa. Vui lòng liên hệ BTC để kiểm tra.",
         },
         { status: 404 }
       );
@@ -50,7 +55,6 @@ export async function POST(req: NextRequest) {
     const matchAsRecipient = await getMatchForRecipient(cleanEmail);
 
     if (!matchAsSanta || !matchAsRecipient) {
-      const settings = await getSettings();
       const dayLabel = formatDayMonth(settings.revealDate, "27/11");
       return NextResponse.json({
         success: true,

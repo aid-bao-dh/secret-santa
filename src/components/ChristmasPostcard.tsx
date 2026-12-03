@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Gift, ArrowRight, ShieldCheck, HeartHandshake, AlertTriangle, Mail, Lock, ShieldAlert, Eye, EyeOff } from "lucide-react";
-import { playJingleBellsMelody, fireGrandConfetti, playSuspenseWarningSound, playUnsealSound } from "./WelcomeLetter";
+import { formatDayMonth, playJingleBellsMelody, fireGrandConfetti, playSuspenseWarningSound, playUnsealSound } from "./WelcomeLetter";
 import { startSuspenseWarning, stopSuspenseWarning } from "@/lib/suspenseAudio";
 import { RevealData } from "./UnboxForm";
 
@@ -13,6 +13,7 @@ interface ChristmasPostcardProps {
   companyName?: string;
   companyLogo?: string;
   customRules?: string;
+  eventDate?: string;
   currentUser?: {
     name: string;
     department: string;
@@ -26,6 +27,7 @@ export default function ChristmasPostcard({
   companyName = "GLOBAL SAFE",
   companyLogo = "/assets/logo.png",
   customRules,
+  eventDate,
   currentUser,
   onSuccess,
   onClose,
@@ -713,7 +715,7 @@ export default function ChristmasPostcard({
                 <div className="flex items-start gap-2.5 sm:gap-3">
                   <span className="text-lg sm:text-xl shrink-0">🎪</span>
                   <p className="leading-snug">
-                    <strong className="text-amber-400 font-bold">Hình phạt sinh tử:</strong> Bất kỳ ai vô tình để lộ bí mật trước đêm tiệc Noel 24/12 sẽ bị bêu tên và chịu hình phạt tại <strong className="text-red-400 font-bold">Vòng Quay Phạt</strong> trước toàn thể {companyName}!
+                    <strong className="text-amber-400 font-bold">Hình phạt sinh tử:</strong> Bất kỳ ai vô tình để lộ bí mật trước đêm tiệc Noel {formatDayMonth(eventDate, "24/12")} sẽ bị bêu tên và chịu hình phạt tại <strong className="text-red-400 font-bold">Vòng Quay Phạt</strong> trước toàn thể {companyName}!
                   </p>
                 </div>
               </div>

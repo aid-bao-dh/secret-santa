@@ -13,6 +13,7 @@ export interface IUser {
   bio?: string;
   wishlist?: string;
   questions: QuestionAnswer[];
+  surveySubmittedAt?: string;
   hasViewed?: boolean;
   viewedAt?: string;
   createdAt?: string;
@@ -36,6 +37,8 @@ export interface ISettings {
   rules: string;
   eventDate: string;
   revealDate: string;
+  surveyDeadline?: string;
+  surveyQuestions?: string[];
   companyDomain?: string;
   companyName?: string;
   companyLogo?: string;

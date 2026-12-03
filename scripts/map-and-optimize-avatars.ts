@@ -60,7 +60,7 @@ const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: 
 
 console.log(`Processing ${rows.length} employees from Excel...`);
 
-const mappedRows: any[] = [];
+const mappedRows: Record<string, string | number>[] = [];
 const missingAvatars: string[] = [];
 let optimizedCount = 0;
 

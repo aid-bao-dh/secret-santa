@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { generateSecretSantaCard } from "@/lib/generateCardImage";
-import { RevealData } from "@/components/UnboxForm";
+import { useStoredRevealData } from "@/components/UnboxForm";
 import ChristmasMusicPlayer from "@/components/ChristmasMusicPlayer";
 import SnowEffect from "@/components/SnowEffect";
 import FairyLights from "@/components/FairyLights";
@@ -27,42 +27,28 @@ interface MissionClientProps {
   };
 }
 
-const emptySubscribe = () => () => {};
-
 export default function MissionClient({ settings }: MissionClientProps) {
   const router = useRouter();
-  const [userData, setUserData] = useState<RevealData | null>(null);
+  const userData = useStoredRevealData();
   const [activeTab, setActiveTab] = useState<"recipient" | "hints">("recipient");
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem("ss_user_data");
-      if (!raw) {
-        router.replace("/");
-        return;
-      }
-      const parsed = JSON.parse(raw) as RevealData;
-      setUserData(parsed);
-
-      // Fire celebratory confetti on arrival
-      confetti({
-        particleCount: 50,
-        spread: 70,
-        origin: { y: 0.4 },
-        colors: ["#dc2626", "#16a34a", "#f59e0b", "#ffffff"],
-      });
-    } catch {
+    if (userData === undefined) return;
+    if (userData === null) {
       router.replace("/");
+      return;
     }
-  }, [router]);
+
+    // Fire celebratory confetti on arrival
+    confetti({
+      particleCount: 50,
+      spread: 70,
+      origin: { y: 0.4 },
+      colors: ["#dc2626", "#16a34a", "#f59e0b", "#ffffff"],
+    });
+  }, [router, userData]);
 
   const handleDownload = async () => {
     if (!userData || !userData.giftRecipient) {
@@ -94,7 +80,7 @@ export default function MissionClient({ settings }: MissionClientProps) {
     }
   };
 
-  if (!mounted || !userData) {
+  if (!userData) {
     return (
       <div className="min-h-screen bg-[#FAF7F0] flex items-center justify-center">
         <div className="text-center p-6">
@@ -491,3 +477,4 @@ export default function MissionClient({ settings }: MissionClientProps) {
     </main>
   );
 }
+
