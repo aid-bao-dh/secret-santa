@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminToken } from "@/lib/adminAuth";
-import { bulkSaveUsers, clearUsers, getUsers } from "@/lib/db";
+import { bulkSaveUsers, clearUsers, deleteUnmatchedUser, getUsers } from "@/lib/db";
 import { IUser } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +54,21 @@ export async function DELETE(req: NextRequest) {
   }
 
   try {
+    const params = req.nextUrl.searchParams;
+    if (params.get("scope") !== "all" || params.has("email")) {
+      const email = req.nextUrl.searchParams.get("email")?.trim().toLowerCase();
+      if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return NextResponse.json({ success: false, message: "Email thành viên không hợp lệ." }, { status: 400 });
+      }
+      const result = await deleteUnmatchedUser(email);
+      if (result === "matched") {
+        return NextResponse.json({ success: false, message: "Thành viên đã được ghép cặp. Hãy hủy kết quả ghép cặp trước khi xóa." }, { status: 409 });
+      }
+      if (result === "missing") {
+        return NextResponse.json({ success: false, message: "Không tìm thấy thành viên." }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, message: "Đã xóa thành viên." });
+    }
     await clearUsers();
     return NextResponse.json({ success: true, message: "Đã xóa toàn bộ danh sách thành viên và ghép cặp." });
   } catch (error) {

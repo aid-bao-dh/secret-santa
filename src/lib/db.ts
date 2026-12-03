@@ -294,6 +294,22 @@ export async function bulkSaveUsers(users: IUser[]): Promise<void> {
   writeLocalData(data);
 }
 
+export async function deleteUnmatchedUser(email: string): Promise<"deleted" | "matched" | "missing"> {
+  if (await isMongoAvailable()) {
+    const match = await MatchModel.exists({ $or: [{ santaEmail: email }, { recipientEmail: email }] });
+    if (match) return "matched";
+    const result = await UserModel.deleteOne({ email });
+    return result.deletedCount ? "deleted" : "missing";
+  }
+  const data = readLocalData();
+  if (data.matches.some((match) => [match.santaEmail, match.recipientEmail].some((value) => value.trim().toLowerCase() === email))) return "matched";
+  const index = data.users.findIndex((user) => user.email.trim().toLowerCase() === email);
+  if (index === -1) return "missing";
+  data.users.splice(index, 1);
+  writeLocalData(data);
+  return "deleted";
+}
+
 export async function clearUsers(): Promise<void> {
   const useMongo = await isMongoAvailable();
   if (useMongo) {

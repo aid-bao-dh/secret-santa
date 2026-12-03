@@ -45,12 +45,12 @@ export default function SurveyForm() {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-red-200 bg-white p-5">
+    <form onSubmit={submit} className="mt-6 grid gap-4">
       <fieldset disabled={busy || closed} className="grid gap-4">
         {filling ? questions.map((question, i) => (
           <label key={question} className="grid gap-1">
             <span className="font-semibold">{i + 1}. {question}</span>
-            <textarea required maxLength={500} rows={2} className="rounded-lg border border-stone-400 p-2" value={answers[i] ?? ""} onChange={(event) => {
+            <textarea required maxLength={500} rows={2} className="min-w-0 rounded-xl border border-[#142c25]/25 bg-white/70 px-3 py-2.5 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35644f]" value={answers[i] ?? ""} onChange={(event) => {
               const value = event.target.value;
               setAnswers((current) => current.map((answer, j) => i === j ? value : answer));
               setSaved(false);
@@ -59,15 +59,16 @@ export default function SurveyForm() {
         )) : (
           <>
             <label className="grid gap-1 font-semibold">Email công ty
-              <input type="email" required maxLength={254} autoComplete="email" className="rounded-lg border border-stone-400 p-2" value={email} onChange={(event) => setEmail(event.target.value)} />
+              <input type="email" required maxLength={254} autoComplete="email" className="min-w-0 rounded-xl border border-[#142c25]/25 bg-white/70 px-3 py-2.5 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35644f]" value={email} onChange={(event) => setEmail(event.target.value)} />
             </label>
             <label className="grid gap-1 font-semibold">4 số cuối điện thoại
-              <input type="password" inputMode="numeric" required pattern="[0-9]{4}" maxLength={4} className="rounded-lg border border-stone-400 p-2" value={phoneLast4} onChange={(event) => setPhoneLast4(event.target.value)} />
+              <input type="password" inputMode="numeric" required pattern="[0-9]{4}" maxLength={4} className="min-w-0 rounded-xl border border-[#142c25]/25 bg-white/70 px-3 py-2.5 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35644f]" value={phoneLast4} onChange={(event) => setPhoneLast4(event.target.value)} />
             </label>
           </>
         )}
-        {!closed && <button type="submit" className="rounded-xl bg-red-700 px-4 py-3 font-bold text-white disabled:opacity-70">
+        {!closed && <button type="submit" className="mt-2 flex items-center justify-between gap-3 rounded-full bg-[#204c39] py-2 pr-2 pl-5 font-bold text-white transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#142c25] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#35644f] disabled:opacity-70">
           {busy ? "Đang xử lý…" : filling ? "Lưu câu trả lời" : "Mở khảo sát"}
+          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-white/15">›</span>
         </button>}
       </fieldset>
       {message && <p role="alert" className="text-red-800">{message}</p>}

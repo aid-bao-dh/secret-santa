@@ -65,12 +65,22 @@ try {
   const disabledSurvey = await (await get("/survey")).text();
   assert.match(disabledSurvey, /Ban tổ chức chưa bật khảo sát/);
   assert.doesNotMatch(disabledSurvey, /<input/);
-  assert.equal((await post(settings, { surveyQuestions: questions, surveyDeadline: time(3_600_000) }, true)).status, 200);
+  const surveyDeadline = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 19);
+  const savedSettings = await post(settings, { surveyQuestions: questions, surveyDeadline }, true);
+  assert.equal(savedSettings.status, 200);
+  assert.equal((await savedSettings.json()).settings.surveyDeadline, surveyDeadline);
+  assert.equal((await (await get(settings)).json()).settings.surveyDeadline, surveyDeadline);
+  const rejected = await post(settings, { surveyDeadline: time(10_800_000) }, true);
+  assert.equal(rejected.status, 400);
+  assert.match((await rejected.json()).message, /sau hạn khảo sát/);
+  assert.equal((await (await get(settings)).json()).settings.surveyDeadline, surveyDeadline);
   const lobby = await (await get("/")).text();
   assert.match(lobby, /href="\/survey"/);
   const surveyPage = await get("/survey");
   assert.equal(surveyPage.status, 200);
-  assert.match(await surveyPage.text(), /Mở khảo sát/);
+  const surveyHtml = await surveyPage.text();
+  assert.match(surveyHtml, /Mở khảo sát/);
+  assert.match(surveyHtml, /Hạn chốt:/);
   for (const path of ["/event", "/mission"]) {
     const response = await get(path);
     assert.equal(response.status, 307);
@@ -102,7 +112,22 @@ try {
   const result = await (await post(reveal, { email: "two@example.test", phoneLast4: "0034" })).json();
   assert.equal(result.giftRecipient.name, "One");
   assert.deepEqual(new Set(result.santaHints), new Set(["Màu yêu thích?: Xanh", "Đồ uống?: Trà"]));
-  console.log("Survey flow passed: lobby, deadline, question changes, matching, reveal.");
+  const remove = (query, admin = true) => fetch(`${origin}/api/admin/users${query}`, {
+    method: "DELETE", signal: AbortSignal.timeout(60_000),
+    headers: admin ? { Authorization: `Bearer ${password}` } : {},
+  });
+  const target = `?${new URLSearchParams({ email: credentials.email })}`;
+  assert.equal((await remove(target, false)).status, 401);
+  assert.equal((await remove(target)).status, 409);
+  assert.equal((await remove("")).status, 400);
+  assert.equal((await post(reveal, credentials)).status, 200);
+  const deletedMatches = await fetch(`${origin}${match}`, { method: "DELETE", headers: { Authorization: `Bearer ${password}` } });
+  assert.equal(deletedMatches.status, 200);
+  assert.equal((await remove(target)).status, 200);
+  assert.equal((await remove(target)).status, 404);
+  const remaining = await (await fetch(`${origin}/api/admin/data`, { headers: { Authorization: `Bearer ${password}` } })).json();
+  assert.deepEqual(remaining.users.map(({ email }) => email), ["two@example.test"]);
+  console.log("Survey flow passed: lobby, deadline, question changes, matching, reveal, participant deletion.");
 } finally {
   if (child && child.exitCode === null) {
     child.kill();

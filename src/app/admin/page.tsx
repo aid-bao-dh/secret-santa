@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Lock, Users, Shuffle, RefreshCw, Download, Upload, Trash2, CheckCircle2, AlertCircle, Database, ArrowLeft, Sparkles, FileSpreadsheet, Save } from "lucide-react";
 import { IUser, IMatch, ISettings } from "@/lib/types";
-import { DEFAULT_SURVEY_QUESTIONS, surveySubmitted } from "@/lib/survey";
+import { DEFAULT_SURVEY_QUESTIONS, surveySubmitted, vietnamTime } from "@/lib/survey";
 import { downloadSampleTemplate, exportMasterExcel, parseUsersFromExcelBuffer } from "@/lib/excelHelper";
 
 interface AdminStats {
@@ -24,9 +24,11 @@ interface AdminDashboardPayload {
 }
 
 const toDateTimeLocal = (val?: string, fallback = "2026-11-27T00:00") => {
-  if (!val) return fallback;
-  const m = val.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/);
-  return m ? m[1] : fallback;
+  const time = vietnamTime(val);
+  if (!Number.isFinite(time)) return fallback;
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  }).format(time).replace(" ", "T");
 };
 
 const toIsoSeconds = (val: string) => {
@@ -47,6 +49,7 @@ export default function AdminPage() {
   const [stats, setStats] = useState<AdminStats>({ totalUsers: 0, totalMatched: 0, viewedCount: 0 });
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Settings editing
@@ -69,24 +72,26 @@ export default function AdminPage() {
     return headers;
   }, []);
 
+  const applySettings = useCallback((settings: ISettings) => {
+    setRulesDraft(settings.rules || "");
+    const questions = settings.surveyQuestions ?? DEFAULT_SURVEY_QUESTIONS;
+    setSurveyQuestions(questions);
+    setSurveyQuestionsDraft(questions.join("\n"));
+    setSurveyDeadlineDraft(toDateTimeLocal(settings.surveyDeadline, ""));
+    setRevealDateDraft(toDateTimeLocal(settings.revealDate, "2026-11-27T00:00"));
+    setEventDateDraft(toDateTimeLocal(settings.eventDate, "2026-12-24T18:00"));
+    setCompanyNameDraft(settings.companyName || "GLOBAL SAFE");
+    setCompanyLogoDraft(settings.companyLogo || "/assets/logo.png");
+  }, []);
+
   const applyDashboardData = useCallback((data: AdminDashboardPayload) => {
     setIsAuthenticated(true);
     setUsers(data.users || []);
     setMatches(data.matches || []);
     setIsMongo(Boolean(data.isMongo));
     setStats(data.stats || { totalUsers: 0, totalMatched: 0, viewedCount: 0 });
-    if (data.settings) {
-      setRulesDraft(data.settings.rules || "");
-      const questions = data.settings.surveyQuestions ?? DEFAULT_SURVEY_QUESTIONS;
-      setSurveyQuestions(questions);
-      setSurveyQuestionsDraft(questions.join("\n"));
-      setSurveyDeadlineDraft(toDateTimeLocal(data.settings.surveyDeadline, ""));
-      setRevealDateDraft(toDateTimeLocal(data.settings.revealDate, "2026-11-27T00:00"));
-      setEventDateDraft(toDateTimeLocal(data.settings.eventDate, "2026-12-24T18:00"));
-      setCompanyNameDraft(data.settings.companyName || "GLOBAL SAFE");
-      setCompanyLogoDraft(data.settings.companyLogo || "/assets/logo.png");
-    }
-  }, []);
+    if (data.settings) applySettings(data.settings);
+  }, [applySettings]);
 
   const fetchDashboard = useCallback(async (authToken?: string, silentOn401 = false) => {
     setIsLoading(true);
@@ -263,12 +268,41 @@ export default function AdminPage() {
     }
   };
 
+  const handleDeleteUser = async (user: IUser, matched: boolean) => {
+    if (matched) {
+      setMessage({ type: "error", text: `${user.name} đã được ghép cặp. Hãy hủy kết quả ghép cặp trước khi xóa.` });
+      return;
+    }
+    if (!confirm(`Xóa ${user.name} (${user.email}) và câu trả lời khảo sát của thành viên này? Không thể hoàn tác.`)) return;
+    setMessage(null);
+    setIsLoading(true);
+    try {
+      const res = await fetch(`/api/admin/users?${new URLSearchParams({ email: user.email })}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+        credentials: "include",
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setMessage({ type: "error", text: data?.message || "Không xóa được thành viên." });
+        return;
+      }
+      setUsers((current) => current.filter(({ id }) => id !== user.id));
+      setStats((current) => ({ ...current, totalUsers: current.totalUsers - 1, viewedCount: current.viewedCount - Number(!!user.hasViewed) }));
+      setMessage({ type: "success", text: `Đã xóa ${user.name}.` });
+    } catch {
+      setMessage({ type: "error", text: "Lỗi kết nối máy chủ." });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // Clear All Data
   const handleClearAll = async () => {
     if (!confirm("CẢNH BÁO: Thao tác này sẽ XÓA TOÀN BỘ danh sách thành viên và kết quả ghép cặp!")) return;
     setIsLoading(true);
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await fetch("/api/admin/users?scope=all", {
         method: "DELETE",
         headers: getAuthHeaders(),
         credentials: "include",
@@ -345,6 +379,8 @@ export default function AdminPage() {
 
   // Save Settings
   const handleSaveSettings = async () => {
+    setMessage(null);
+    setIsSavingSettings(true);
     setIsLoading(true);
     try {
       const res = await fetch("/api/admin/settings", {
@@ -362,14 +398,17 @@ export default function AdminPage() {
           companyLogo: companyLogoDraft,
         }),
       });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setMessage({ type: "success", text: "Đã lưu cài đặt thể lệ & thời gian!" });
-        fetchDashboard();
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success || !data.settings) {
+        setMessage({ type: "error", text: data?.message || "Không lưu được cài đặt. Vui lòng thử lại." });
+        return;
       }
+      applySettings(data.settings);
+      setMessage({ type: "success", text: "Đã lưu cài đặt và lịch khảo sát." });
     } catch {
       setMessage({ type: "error", text: "Lỗi kết nối máy chủ." });
     } finally {
+      setIsSavingSettings(false);
       setIsLoading(false);
     }
   };
@@ -470,8 +509,8 @@ export default function AdminPage() {
 
         {/* Toast / Notification Banner */}
         {message && (
-          <div className={`p-4 rounded-2xl flex items-center justify-between border ${message.type === "success" ? "bg-emerald-950/80 border-emerald-500 text-emerald-200" : "bg-red-950/80 border-red-500 text-red-200"}`}>
-            <div className="flex items-center gap-2 text-sm font-semibold">
+          <div className={`fixed inset-x-4 bottom-4 z-50 flex items-center justify-between gap-4 rounded-2xl border p-4 shadow-lg sm:left-auto sm:right-6 sm:max-w-md ${message.type === "success" ? "bg-emerald-950 border-emerald-500 text-emerald-200" : "bg-red-950 border-red-500 text-red-200"}`}>
+            <div role={message.type === "error" ? "alert" : "status"} className="flex items-center gap-2 text-sm font-semibold">
               {message.type === "success" ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <AlertCircle className="w-5 h-5 text-red-400" />}
               <span>{message.text}</span>
             </div>
@@ -586,7 +625,7 @@ export default function AdminPage() {
               </h2>
               <p className="text-xs text-stone-500 mt-0.5">Chỉ có Ban Tổ Chức mới xem được sơ đồ ghép cặp này</p>
             </div>
-            <button onClick={() => fetchDashboard()} className="p-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl transition" title="Làm mới">
+            <button onClick={() => fetchDashboard()} disabled={isLoading} className="p-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl transition" title="Làm mới">
               <RefreshCw className="w-4 h-4" />
             </button>
           </div>
@@ -612,6 +651,7 @@ export default function AdminPage() {
                     <th className="py-3.5 px-4">Sẽ Tặng Quà Cho</th>
                     <th className="py-3.5 px-4">Santa Của Người Này</th>
                     <th className="py-3.5 px-4">3 Gợi Ý Hint Đã Khóa</th>
+                    <th className="py-3.5 px-4">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-200">
@@ -680,6 +720,11 @@ export default function AdminPage() {
                             <span className="text-stone-400 italic text-xs">—</span>
                           )}
                         </td>
+                        <td className="py-3 px-4">
+                          <button type="button" disabled={isLoading} onClick={() => handleDeleteUser(u, Boolean(matchAsSanta || matchAsRecipient))} aria-label={`Xóa ${u.name}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50">
+                            <Trash2 aria-hidden="true" className="size-4" /> Xóa
+                          </button>
+                        </td>
                       </tr>
                     );
                   })}
@@ -693,7 +738,7 @@ export default function AdminPage() {
         <div className="bg-white border border-stone-200 p-6 rounded-3xl shadow-sm space-y-6">
           <h2 className="text-base font-bold text-red-800 uppercase tracking-wider">Cài Đặt Thể Lệ & Mốc Thời Gian</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <fieldset disabled={isSavingSettings} className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-2">Nội Dung Thể Lệ / Luật Chơi (Hỗ trợ Markdown)</label>
               <textarea rows={8} value={rulesDraft} onChange={(e) => setRulesDraft(e.target.value)} className="w-full p-4 bg-stone-50 border border-stone-300 rounded-2xl text-xs text-stone-800 outline-none focus:border-red-500 font-mono shadow-inner" />
@@ -767,12 +812,12 @@ export default function AdminPage() {
                 </label>
                 <p className="text-sm text-stone-600">Sửa nội dung câu hỏi sẽ yêu cầu thành viên trả lời lại câu đó. Nên chốt bộ câu hỏi trước khi gửi link khảo sát.</p>
               </div>
-              <button onClick={handleSaveSettings} disabled={isLoading} className="py-3 px-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl transition flex items-center gap-2 shadow-sm">
-                <Save className="w-4 h-4" />
-                <span>Lưu Thay Đổi Cài Đặt</span>
+              <button onClick={handleSaveSettings} disabled={isLoading || isSavingSettings} aria-busy={isSavingSettings} className="py-3 px-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl transition flex items-center gap-2 shadow-sm disabled:opacity-60">
+                {isSavingSettings ? <RefreshCw aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" /> : <Save aria-hidden="true" className="w-4 h-4" />}
+                <span>{isSavingSettings ? "Đang lưu…" : "Lưu Thay Đổi Cài Đặt"}</span>
               </button>
             </div>
-          </div>
+          </fieldset>
         </div>
       </div>
     </main>
