@@ -168,15 +168,17 @@ export function downloadSampleTemplate(): void {
 
 /**
  * Exports current users and Secret Santa match results to a beautifully formatted Master Excel file
- * with 3 organized sheets:
+ * with 4 organized sheets:
  * 1. Ket_Qua_Secret_Santa: Master matching records with full info & autofilter
  * 2. Diem_Danh_Dem_Tiec: Convenient print-ready checklist for the MC & Party Night on Dec 24
  * 3. Bao_Cao_Thong_Ke: Executive dashboard summary with statistics, department breakdown and rules
+ * 4. Khao_Sat: Saved survey answers by participant
  */
 export function exportMasterExcel(
   users: IUser[],
   matches: IMatch[],
-  companyName = "GLOBAL SAFE"
+  companyName = "GLOBAL SAFE",
+  surveyQuestions: string[] = []
 ): void {
   const now = new Date();
   const formattedDate = `${String(now.getDate()).padStart(2, "0")}/${String(
@@ -366,6 +368,27 @@ export function exportMasterExcel(
     { hpt: 22 },
   ];
 
+  const questions = [...new Set([
+    ...surveyQuestions,
+    ...users.flatMap((user) => user.questions.map(({ question }) => question)),
+  ])];
+  const surveyTime = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "medium",
+  });
+  const wsSurvey = XLSX.utils.aoa_to_sheet([
+    ["Họ và Tên", "Email Công Ty", "Phòng Ban", "Gửi lúc (giờ Việt Nam)", ...questions],
+    ...users.map((user) => {
+      const answers = new Map(user.questions.map(({ question, answer }) => [question, answer]));
+      const submittedAt = Date.parse(user.surveySubmittedAt ?? "");
+      return [user.name, user.email, user.department,
+        Number.isFinite(submittedAt) ? surveyTime.format(submittedAt) : "",
+        ...questions.map((question) => answers.get(question) ?? ""),
+      ];
+    }),
+  ]);
+  wsSurvey["!cols"] = [24, 30, 20, 26, ...questions.map(() => 36)].map((wch) => ({ wch }));
+  wsSurvey["!autofilter"] = { ref: wsSurvey["!ref"] ?? "A1:D1" };
+
   // =========================================================================
   // APPEND SHEETS TO WORKBOOK & DOWNLOAD
   // =========================================================================
@@ -373,6 +396,7 @@ export function exportMasterExcel(
   XLSX.utils.book_append_sheet(workbook, wsMaster, "Ket_Qua_Secret_Santa");
   XLSX.utils.book_append_sheet(workbook, wsParty, "Diem_Danh_Dem_Tiec");
   XLSX.utils.book_append_sheet(workbook, wsSummary, "Bao_Cao_Thong_Ke");
+  XLSX.utils.book_append_sheet(workbook, wsSurvey, "Khao_Sat");
 
   const safeCompanyName = companyName.replace(/\s+/g, "_");
   const fileName = `Ket_Qua_Secret_Santa_${safeCompanyName}_${now.toISOString().slice(0, 10)}.xlsx`;

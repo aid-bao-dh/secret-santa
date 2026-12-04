@@ -328,7 +328,7 @@ export default function AdminPage() {
       alert("Chưa có dữ liệu thành viên để xuất file.");
       return;
     }
-    exportMasterExcel(users, matches, companyNameDraft || "GLOBAL SAFE");
+    exportMasterExcel(users, matches, companyNameDraft || "GLOBAL SAFE", surveyQuestions);
   };
 
   // Download Sample Excel Template
