@@ -34,7 +34,7 @@ try {
   const password = "local-integration-check-only";
   child = spawn(process.execPath, [join(dir, "node_modules/next/dist/bin/next"), "dev", "--hostname", "127.0.0.1", "--port", String(port)], {
     cwd: dir,
-    env: { ...process.env, MONGODB_URI: "", ADMIN_PASSWORD: password, NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...process.env, MONGODB_URI: process.argv.includes("--offline") ? "mongodb://127.0.0.1:1/survey_check" : "", ADMIN_PASSWORD: password, NEXT_TELEMETRY_DISABLED: "1" },
     stdio: ["ignore", "inherit", "inherit"],
   });
   const origin = `http://127.0.0.1:${port}`;
@@ -47,17 +47,34 @@ try {
   let ready = false;
   for (let attempt = 0; attempt < 100 && child.exitCode === null; attempt++) {
     const response = await get("/api/admin/settings").catch(() => null);
-    if (response?.ok) { ready = true; break; }
+    if (response && (response.ok || (process.argv.includes("--offline") && response.status === 500))) { ready = true; break; }
     await setTimeout(150);
   }
   assert.ok(ready, "Next.js did not start");
 
+  if (process.argv.includes("--offline")) {
+    const startedAt = performance.now();
+    const homeHtml = await (await get("/")).text();
+    assert.ok(performance.now() - startedAt >= 10_000, "MongoDB error shown before retry window elapsed");
+    assert.match(homeHtml, /Tạm thời không tải được lịch sự kiện/);
+    assert.match(homeHtml, /Thử lại/);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const html = await (await get("/survey")).text();
+      assert.match(html, /Tạm thời không tải được khảo sát/);
+      assert.match(html, /Thử lại/);
+      assert.doesNotMatch(html, /<input|Ban tổ chức chưa bật khảo sát/);
+    }
+    assert.equal((await post("/api/survey", credentials)).status, 503);
+    console.log("MongoDB outage: retry available before entering credentials; no JSON fallback.");
+    } else {
   const settings = "/api/admin/settings";
   const match = "/api/admin/match";
   const survey = "/api/survey";
   const reveal = "/api/auth/reveal";
   const time = (offset) => new Date(Date.now() + offset).toISOString();
   const questions = ["Màu yêu thích?", "Món yêu thích?"];
+  assert.match(await (await get("/")).text(), /Ban tổ chức chưa công bố giờ mở thiệp/);
+  assert.equal((await post(reveal, credentials)).status, 403);
   assert.equal((await post(settings, { surveyQuestions: ["Trùng", "Trùng"] }, true)).status, 400);
   assert.equal((await post(settings, { surveyDeadline: time(7_200_000), revealDate: time(3_600_000) }, true)).status, 400);
   assert.equal((await post(settings, { revealDate: time(7_200_000), surveyDeadline: "" }, true)).status, 200);
@@ -128,6 +145,7 @@ try {
   const remaining = await (await fetch(`${origin}/api/admin/data`, { headers: { Authorization: `Bearer ${password}` } })).json();
   assert.deepEqual(remaining.users.map(({ email }) => email), ["two@example.test"]);
   console.log("Survey flow passed: lobby, deadline, question changes, matching, reveal, participant deletion.");
+  }
 } finally {
   if (child && child.exitCode === null) {
     child.kill();

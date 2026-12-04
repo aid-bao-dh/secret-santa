@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import fs from "fs";
 import path from "path";
+import { setTimeout as delay } from "node:timers/promises";
 import { IUser, IMatch, ISettings } from "./types";
 import { UserModel, MatchModel, SettingsModel } from "./models/MongoModels";
 import { DEFAULT_SURVEY_QUESTIONS } from "./survey";
@@ -25,7 +26,7 @@ const DEFAULT_SETTINGS: ISettings = {
 4. **Thời hạn nộp quà**: Tất cả món quà phải được chuyển đến cây thông Noel công ty trước ngày diễn ra sự kiện.
 5. **Thăm hình phạt**: Ai không chuẩn bị quà đúng hạn hoặc đoán sai danh tính Santa của mình tại buổi tiệc sẽ phải quay **Vòng Quay Hình Phạt**! 🎉`,
   eventDate: "2026-12-24T18:00:00",
-  revealDate: "2026-11-27T00:00:00",
+  revealDate: "",
   surveyQuestions: DEFAULT_SURVEY_QUESTIONS,
   companyDomain: "",
   companyName: "GLOBAL SAFE",
@@ -101,21 +102,26 @@ export async function isMongoAvailable(): Promise<boolean> {
   if (mongoose.connection.readyState === 1) {
     return true;
   }
-  try {
-    if (!globalForMongoose.__santaMongoosePromise) {
-      globalForMongoose.__santaMongoosePromise = mongoose.connect(uri, {
-        bufferCommands: false,
-        serverSelectionTimeoutMS: 10000,
-        connectTimeoutMS: 10000,
-      });
+  globalForMongoose.__santaMongoosePromise ??= (async () => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const client = await mongoose.connect(uri, {
+          bufferCommands: false,
+          serverSelectionTimeoutMS: 2000,
+          connectTimeoutMS: 2000,
+        });
+        if (client.connection.readyState !== 1) throw new Error("MongoDB is not connected");
+        return client;
+      } catch (error) {
+        if (attempt === 5) throw error;
+        await delay(attempt * 200);
+      }
     }
-    await globalForMongoose.__santaMongoosePromise;
-    return Number(mongoose.connection.readyState) === 1;
-  } catch (err) {
-    console.warn("MongoDB connection failed, falling back to local JSON store:", err);
+  })().finally(() => {
     globalForMongoose.__santaMongoosePromise = null;
-    return false;
-  }
+  });
+  await globalForMongoose.__santaMongoosePromise;
+  return true;
 }
 
 // ---------------- USER OPERATIONS ----------------

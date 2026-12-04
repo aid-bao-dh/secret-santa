@@ -23,7 +23,7 @@ interface AdminDashboardPayload {
   message?: string;
 }
 
-const toDateTimeLocal = (val?: string, fallback = "2026-11-27T00:00") => {
+const toDateTimeLocal = (val?: string, fallback = "") => {
   const time = vietnamTime(val);
   if (!Number.isFinite(time)) return fallback;
   return new Intl.DateTimeFormat("sv-SE", {
@@ -79,8 +79,8 @@ export default function AdminPage() {
     const questions = settings.surveyQuestions ?? DEFAULT_SURVEY_QUESTIONS;
     setSurveyQuestions(questions);
     setSurveyQuestionsDraft(questions.join("\n"));
-    setSurveyDeadlineDraft(toDateTimeLocal(settings.surveyDeadline, ""));
-    setRevealDateDraft(toDateTimeLocal(settings.revealDate, "2026-11-27T00:00"));
+    setSurveyDeadlineDraft(toDateTimeLocal(settings.surveyDeadline));
+    setRevealDateDraft(toDateTimeLocal(settings.revealDate));
     setEventDateDraft(toDateTimeLocal(settings.eventDate, "2026-12-24T18:00"));
     setCompanyNameDraft(settings.companyName || "GLOBAL SAFE");
     setCompanyLogoDraft(settings.companyLogo || "/assets/logo.png");

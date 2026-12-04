@@ -39,6 +39,6 @@ export async function POST(request: Request) {
     return Response.json({ success: true });
   } catch (error) {
     console.error("Survey save error:", error);
-    return Response.json({ message: "Không xử lý được khảo sát. Vui lòng thử lại." }, { status: 500 });
+    return Response.json({ message: "Tạm thời không xử lý được khảo sát. Thông tin đã nhập vẫn ở trên form; bạn có thể thử lại." }, { status: 503 });
   }
 }

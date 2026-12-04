@@ -83,7 +83,7 @@ const SettingsSchema = new Schema<ISettingsDoc>({
   key: { type: String, required: true, unique: true, default: "global" },
   rules: { type: String, default: "" },
   eventDate: { type: String, default: "2026-12-24T18:00:00" },
-  revealDate: { type: String, default: "2026-11-27T00:00:00" },
+  revealDate: { type: String, default: "" },
   surveyDeadline: String,
   surveyQuestions: { type: [String], default: undefined },
   companyDomain: { type: String, default: "" },
