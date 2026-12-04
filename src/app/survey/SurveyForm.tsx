@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
 export default function SurveyForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [phoneLast4, setPhoneLast4] = useState("");
   const [questions, setQuestions] = useState<string[]>([]);
@@ -37,6 +39,7 @@ export default function SurveyForm() {
         return;
       }
       setSaved(true);
+      router.replace("/");
     } catch {
       setMessage("Không kết nối được. Vui lòng thử lại.");
     } finally {
