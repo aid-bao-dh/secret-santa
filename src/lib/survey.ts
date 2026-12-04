@@ -1,10 +1,20 @@
 import type { ISettings, IUser } from "./types";
 
 export const DEFAULT_SURVEY_QUESTIONS = [
-  "Món ăn yêu thích nhất", "Đồ uống chân ái khi làm việc", "Màu sắc yêu thích",
-  "Đi làm bằng phương tiện gì", "Cung hoàng đạo", "Câu cửa miệng khi deadline dí",
-  "Thể loại phim hay xem", "Ca sĩ / Ban nhạc hay nghe", "Một điều ít ai biết về bạn",
-  "Ước muốn lớn nhất mùa Noel",
+  "Món ăn yêu thích nhất",
+  "Đồ uống chân ái khi làm việc",
+  "Màu sắc yêu thích",
+  "Cung hoàng đạo",
+  "Câu cửa miệng khi deadline dí",
+  "Thể loại phim hay xem",
+  "Ca sĩ / Ban nhạc hay nghe",
+  "Một điều ít ai biết về bạn",
+  "Bạn thích ăn cay hay ăn ngọt?",
+  "Cà phê hay trà sữa?",
+  "Tên bạn có bao nhiêu chữ cái?",
+  "Bạn sinh vào tháng mấy?",
+  "Điều ước vào ngày giáng sinh của bạn là?",
+  "Một địa điểm bạn mong công ty sẽ tổ chức team building",
 ];
 
 export function vietnamTime(value = "") {
