@@ -138,6 +138,26 @@ try {
   assert.equal((await remove(target)).status, 409);
   assert.equal((await remove("")).status, 400);
   assert.equal((await post(reveal, credentials)).status, 200);
+  const edit = (body, admin = true, query = target) => fetch(`${origin}/api/admin/users${query}`, {
+    method: "PATCH", signal: AbortSignal.timeout(60_000),
+    headers: { "Content-Type": "application/json", ...(admin && { Authorization: `Bearer ${password}` }) },
+    body: JSON.stringify(body),
+  });
+  assert.equal((await edit({ name: "Updated" }, false)).status, 401);
+  assert.equal((await edit({ email: "changed@example.test" })).status, 400);
+  assert.equal((await edit({ phoneLast4: "123" })).status, 400);
+  assert.equal((await edit({ avatar: "/avatars/../private.jpg" })).status, 400);
+  assert.equal((await edit({ name: "Missing" }, true, "?email=missing@example.test")).status, 404);
+  const profile = { name: "Updated", department: "C", phoneLast4: "0007", avatar: "https://example.test/photo.jpg" };
+  assert.deepEqual((await (await edit(profile)).json()).profile, profile);
+  const updated = await (await post(reveal, { email: "two@example.test", phoneLast4: "0034" })).json();
+  assert.equal(updated.giftRecipient.name, profile.name);
+  assert.equal(updated.giftRecipient.department, profile.department);
+  assert.equal(updated.giftRecipient.avatar, profile.avatar);
+  assert.deepEqual(updated.giftRecipient.questions.map(({ answer }) => answer), ["Xanh", "Trà"]);
+  const ownReveal = await (await post(reveal, { ...credentials, phoneLast4: profile.phoneLast4 })).json();
+  assert.equal(ownReveal.wasViewedBefore, true);
+  assert.equal((await edit({ avatar: "" })).status, 200);
   const deletedMatches = await fetch(`${origin}${match}`, { method: "DELETE", headers: { Authorization: `Bearer ${password}` } });
   assert.equal(deletedMatches.status, 200);
   assert.equal((await remove(target)).status, 200);

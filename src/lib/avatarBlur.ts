@@ -19,13 +19,9 @@ export function getMysteryAvatarHash(email: string): string {
  * Returns the public URL path (e.g. `/avatars_blurred/<hash>.jpg`) or empty string if no source avatar.
  */
 export async function ensureMysteryAvatar(email: string, avatarUrl?: string): Promise<string> {
-  if (!avatarUrl || !avatarUrl.trim()) {
-    return "";
-  }
-
-  if (!fs.existsSync(BLURRED_DIR)) {
-    fs.mkdirSync(BLURRED_DIR, { recursive: true });
-  }
+  // ponytail: Generate from bundled images only; use a trusted image fetcher if remote mystery avatars are needed.
+  const cleanUrl = avatarUrl?.trim() ?? "";
+  if (!/^\/?avatars\/[\w.-]+\.(?:avif|gif|jpe?g|png|webp)$/i.test(cleanUrl)) return "";
 
   const hash = getMysteryAvatarHash(email);
   const destFilename = `${hash}.jpg`;
@@ -37,30 +33,13 @@ export async function ensureMysteryAvatar(email: string, avatarUrl?: string): Pr
     return publicUrl;
   }
 
-  // Resolve source image (local file or remote URL)
-  let inputSource: Buffer | string = "";
-  const cleanUrl = avatarUrl.trim();
-
-  if (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://")) {
-    try {
-      const res = await fetch(cleanUrl, { signal: AbortSignal.timeout(4000) });
-      if (!res.ok) return "";
-      const arrayBuf = await res.arrayBuffer();
-      inputSource = Buffer.from(arrayBuf);
-    } catch {
-      return "";
-    }
-  } else if (cleanUrl.startsWith("/")) {
-    inputSource = path.join(process.cwd(), "public", cleanUrl.slice(1));
-  } else {
-    inputSource = path.join(process.cwd(), "public", cleanUrl);
-  }
-
-  if (typeof inputSource === "string" && !fs.existsSync(/*turbopackIgnore: true*/ inputSource)) {
+  const inputSource = path.join(process.cwd(), "public", cleanUrl);
+  if (!fs.existsSync(/*turbopackIgnore: true*/ inputSource)) {
     return "";
   }
 
   try {
+    fs.mkdirSync(BLURRED_DIR, { recursive: true });
     // Generate 200x200 pixel image with Gaussian blur (sigma 18)
     // Destroys high-frequency facial recognition while preserving soft outline and color palette
     await sharp(inputSource)

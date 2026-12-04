@@ -230,6 +230,18 @@ export async function saveSurvey(email: string, questions: IUser["questions"]) {
   writeLocalData(data);
 }
 
+export async function updateUserProfile(email: string, fields: Partial<Pick<IUser, "name" | "department" | "phoneLast4" | "avatar">>) {
+  if (await isMongoAvailable()) {
+    return (await UserModel.updateOne({ email }, { $set: fields }, { runValidators: true })).matchedCount > 0;
+  }
+  const data = readLocalData();
+  const user = data.users.find((user) => user.email.trim().toLowerCase() === email);
+  if (!user) return false;
+  Object.assign(user, fields);
+  writeLocalData(data);
+  return true;
+}
+
 export async function markUserViewed(email: string): Promise<void> {
   const cleanEmail = email.toLowerCase().trim();
   const useMongo = await isMongoAvailable();

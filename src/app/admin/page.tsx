@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, type FormEvent } from "react";
 import Link from "next/link";
 import { Lock, Users, Shuffle, RefreshCw, Download, Upload, Trash2, CheckCircle2, AlertCircle, Database, ArrowLeft, Sparkles, FileSpreadsheet, Save } from "lucide-react";
 import { IUser, IMatch, ISettings } from "@/lib/types";
@@ -44,7 +44,21 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [users, setUsers] = useState<IUser[]>([]);
-  const [matches, setMatches] = useState<IMatch[]>([]);
+  const [storedMatches, setMatches] = useState<IMatch[]>([]);
+  const matches = useMemo(() => {
+    const byEmail = new Map(users.map((user) => [user.email.trim().toLowerCase(), user]));
+    return storedMatches.map((match) => {
+      const santa = byEmail.get(match.santaEmail.trim().toLowerCase());
+      const recipient = byEmail.get(match.recipientEmail.trim().toLowerCase());
+      return {
+        ...match,
+        santaName: santa?.name ?? match.santaName,
+        santaDepartment: santa?.department ?? match.santaDepartment,
+        recipientName: recipient?.name ?? match.recipientName,
+        recipientDepartment: recipient?.department ?? match.recipientDepartment,
+      };
+    });
+  }, [users, storedMatches]);
   const [isMongo, setIsMongo] = useState<boolean>(false);
   const [stats, setStats] = useState<AdminStats>({ totalUsers: 0, totalMatched: 0, viewedCount: 0 });
 
@@ -65,6 +79,10 @@ export default function AdminPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const surveyDialogRef = useRef<HTMLDialogElement>(null);
   const [surveyUser, setSurveyUser] = useState<IUser | null>(null);
+  const editDialogRef = useRef<HTMLDialogElement>(null);
+  const [editUser, setEditUser] = useState<IUser | null>(null);
+  const [editError, setEditError] = useState("");
+  const [isSavingUser, setIsSavingUser] = useState(false);
 
   const getAuthHeaders = useCallback((authToken?: string, isJson = false): HeadersInit => {
     const headers: Record<string, string> = {};
@@ -267,6 +285,41 @@ export default function AdminPage() {
       setMessage({ type: "error", text: "Lỗi kết nối máy chủ." });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleSaveUser = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editUser || isSavingUser) return;
+    const form = new FormData(event.currentTarget);
+    const profile = Object.fromEntries((["name", "department", "phoneLast4", "avatar"] as const)
+      .map((key) => [key, String(form.get(key) ?? "").trim()] as const)
+      .filter(([key, value]) => value !== (editUser[key] ?? "")));
+    if (!Object.keys(profile).length) {
+      editDialogRef.current?.close();
+      return;
+    }
+    setEditError("");
+    setIsSavingUser(true);
+    try {
+      const res = await fetch(`/api/admin/users?${new URLSearchParams({ email: editUser.email })}`, {
+        method: "PATCH",
+        headers: getAuthHeaders(undefined, true),
+        credentials: "include",
+        body: JSON.stringify(profile),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setEditError(data?.message || "Không lưu được hồ sơ thành viên.");
+        return;
+      }
+      setUsers((current) => current.map((user) => user.id === editUser.id ? { ...user, ...data.profile } : user));
+      editDialogRef.current?.close();
+      setMessage({ type: "success", text: "Đã cập nhật hồ sơ thành viên." });
+    } catch {
+      setEditError("Lỗi kết nối máy chủ.");
+    } finally {
+      setIsSavingUser(false);
     }
   };
 
@@ -730,6 +783,13 @@ export default function AdminPage() {
                             }} aria-label={`Xem khảo sát của ${u.name}`} className="min-h-10 whitespace-nowrap rounded-lg px-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:text-stone-400 disabled:hover:bg-transparent">
                               Xem khảo sát
                             </button>
+                            <button type="button" disabled={isLoading} onClick={() => {
+                              setEditUser(u);
+                              setEditError("");
+                              editDialogRef.current?.showModal();
+                            }} aria-label={`Sửa hồ sơ của ${u.name}`} className="min-h-10 rounded-lg px-2 text-xs font-bold text-stone-800 hover:bg-stone-100 disabled:opacity-50">
+                              Sửa
+                            </button>
                             <button type="button" disabled={isLoading} onClick={() => handleDeleteUser(u, Boolean(matchAsSanta || matchAsRecipient))} aria-label={`Xóa ${u.name}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50">
                               <Trash2 aria-hidden="true" className="size-4" /> Xóa
                             </button>
@@ -830,6 +890,34 @@ export default function AdminPage() {
           </fieldset>
         </div>
       </div>
+      <dialog ref={editDialogRef} onClose={() => setEditUser(null)} onCancel={(event) => { if (isSavingUser) event.preventDefault(); }} aria-labelledby="edit-user-title" className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto rounded-2xl bg-white p-5 text-stone-900 backdrop:bg-stone-950/60">
+        <h2 id="edit-user-title" className="text-lg font-bold">Sửa hồ sơ thành viên</h2>
+        <p className="mt-1 break-all text-sm text-stone-600">{editUser?.email}</p>
+        {editUser && (
+          <form onSubmit={handleSaveUser} className="mt-4 grid gap-4">
+            <fieldset disabled={isSavingUser} className="grid gap-3">
+              <label className="grid gap-1 text-sm font-semibold">Họ tên
+                <input name="name" defaultValue={editUser.name} required maxLength={120} className="rounded-xl border border-stone-300 p-2 font-normal" />
+              </label>
+              <label className="grid gap-1 text-sm font-semibold">Phòng ban
+                <input name="department" defaultValue={editUser.department} required maxLength={120} className="rounded-xl border border-stone-300 p-2 font-normal" />
+              </label>
+              <label className="grid gap-1 text-sm font-semibold">4 số cuối điện thoại
+                <input name="phoneLast4" defaultValue={editUser.phoneLast4} required inputMode="numeric" pattern="[0-9]{4}" maxLength={4} className="rounded-xl border border-stone-300 p-2 font-normal" />
+              </label>
+              <label className="grid gap-1 text-sm font-semibold">Đường dẫn ảnh
+                <input name="avatar" defaultValue={editUser.avatar} placeholder="/avatars/ten.jpg" maxLength={2048} aria-describedby="edit-avatar-help" className="rounded-xl border border-stone-300 p-2 font-normal" />
+                <span id="edit-avatar-help" className="font-normal text-stone-600">Dùng ảnh trong <code>/avatars/</code> hoặc URL HTTPS. Để trống để bỏ ảnh.</span>
+              </label>
+            </fieldset>
+            {editError && <p role="alert" className="text-sm font-semibold text-red-700">{editError}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" disabled={isSavingUser} onClick={() => editDialogRef.current?.close()} className="rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold disabled:opacity-50">Hủy</button>
+              <button type="submit" disabled={isSavingUser} className="rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{isSavingUser ? "Đang lưu…" : "Lưu thay đổi"}</button>
+            </div>
+          </form>
+        )}
+      </dialog>
       <dialog ref={surveyDialogRef} onClose={() => setSurveyUser(null)} aria-labelledby="survey-dialog-title" className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto rounded-2xl bg-white p-0 text-stone-900 backdrop:bg-stone-950/60">
         <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-stone-200 bg-white p-5">
           <div>
