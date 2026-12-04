@@ -63,6 +63,8 @@ export default function AdminPage() {
   const [companyLogoDraft, setCompanyLogoDraft] = useState<string>("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const surveyDialogRef = useRef<HTMLDialogElement>(null);
+  const [surveyUser, setSurveyUser] = useState<IUser | null>(null);
 
   const getAuthHeaders = useCallback((authToken?: string, isJson = false): HeadersInit => {
     const headers: Record<string, string> = {};
@@ -721,9 +723,17 @@ export default function AdminPage() {
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          <button type="button" disabled={isLoading} onClick={() => handleDeleteUser(u, Boolean(matchAsSanta || matchAsRecipient))} aria-label={`Xóa ${u.name}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50">
-                            <Trash2 aria-hidden="true" className="size-4" /> Xóa
-                          </button>
+                          <div className="flex flex-wrap items-center gap-x-2">
+                            <button type="button" disabled={!u.questions.length} onClick={() => {
+                              setSurveyUser(u);
+                              surveyDialogRef.current?.showModal();
+                            }} aria-label={`Xem khảo sát của ${u.name}`} className="min-h-10 whitespace-nowrap rounded-lg px-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:text-stone-400 disabled:hover:bg-transparent">
+                              Xem khảo sát
+                            </button>
+                            <button type="button" disabled={isLoading} onClick={() => handleDeleteUser(u, Boolean(matchAsSanta || matchAsRecipient))} aria-label={`Xóa ${u.name}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50">
+                              <Trash2 aria-hidden="true" className="size-4" /> Xóa
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -820,6 +830,27 @@ export default function AdminPage() {
           </fieldset>
         </div>
       </div>
+      <dialog ref={surveyDialogRef} onClose={() => setSurveyUser(null)} aria-labelledby="survey-dialog-title" className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto rounded-2xl bg-white p-0 text-stone-900 backdrop:bg-stone-950/60">
+        <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-stone-200 bg-white p-5">
+          <div>
+            <h2 id="survey-dialog-title" className="text-lg font-bold">Khảo sát · {surveyUser?.name}</h2>
+            <p className="mt-1 text-sm text-stone-600">
+              {surveyUser?.surveySubmittedAt ? `Gửi gần nhất: ${new Date(surveyUser.surveySubmittedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })} (giờ Việt Nam)` : "Chưa có thời điểm gửi qua biểu mẫu."}
+            </p>
+          </div>
+          <form method="dialog">
+            <button className="rounded-lg bg-stone-100 px-3 py-2 text-sm font-semibold hover:bg-stone-200">Đóng</button>
+          </form>
+        </div>
+        <ol className="list-decimal space-y-4 py-5 pr-5 pl-10">
+          {surveyUser?.questions.map(({ question, answer }, i) => (
+            <li key={i} className="wrap-break-word">
+              <p className="font-semibold">{question}</p>
+              <p className="mt-1 whitespace-pre-wrap text-stone-700">{answer || "Chưa trả lời"}</p>
+            </li>
+          ))}
+        </ol>
+      </dialog>
     </main>
   );
 }
