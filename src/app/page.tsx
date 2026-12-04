@@ -14,9 +14,11 @@ export default async function HomePage() {
   if (!revealIsOpen(settings.revealDate)) {
     const surveyMessage = surveyClosedMessage(settings);
     const revealTime = vietnamTime(settings.revealDate);
-    const revealLabel = Number.isFinite(revealTime) && new Intl.DateTimeFormat("vi-VN", {
-      timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
-    }).format(revealTime);
+    const revealParts = Number.isFinite(revealTime) ? new Intl.DateTimeFormat("vi-VN", {
+      timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(revealTime) : [];
+    const { hour, minute, day, month } = Object.fromEntries(revealParts.map(({ type, value }) => [type, value]));
+    const revealLabel = hour && `${hour}:${minute} · ${day}/${month}`;
 
     return (
       <main className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#142c25] text-[#fff5e5]">
