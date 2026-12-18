@@ -83,6 +83,7 @@ export default function AdminPage() {
   const [editUser, setEditUser] = useState<IUser | null>(null);
   const [editError, setEditError] = useState("");
   const [isSavingUser, setIsSavingUser] = useState(false);
+  const [updatingHintsId, setUpdatingHintsId] = useState<string | null>(null);
 
   const getAuthHeaders = useCallback((authToken?: string, isJson = false): HeadersInit => {
     const headers: Record<string, string> = {};
@@ -284,6 +285,31 @@ export default function AdminPage() {
     } catch {
       setMessage({ type: "error", text: "Lỗi kết nối máy chủ." });
     } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleUpdateHints = async (match: IMatch) => {
+    setUpdatingHintsId(match.id);
+    setIsLoading(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/match?${new URLSearchParams({ email: match.recipientEmail, id: match.id })}`, {
+        method: "PATCH",
+        headers: getAuthHeaders(),
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setMessage({ type: "error", text: data.message || "Không cập nhật được gợi ý." });
+        return;
+      }
+      setMatches((current) => current.map((item) => item.id === data.matchId ? { ...item, hints: data.hints } : item));
+      setMessage({ type: "success", text: `Đã cập nhật gợi ý cho ${match.recipientName}. Cặp giữ nguyên.` });
+    } catch {
+      setMessage({ type: "error", text: "Không nhận được phản hồi. Hãy làm mới danh sách để kiểm tra kết quả." });
+    } finally {
+      setUpdatingHintsId(null);
       setIsLoading(false);
     }
   };
@@ -773,6 +799,11 @@ export default function AdminPage() {
                             </ul>
                           ) : (
                             <span className="text-stone-400 italic text-xs">—</span>
+                          )}
+                          {matchAsRecipient && (
+                            <button type="button" disabled={isLoading} onClick={() => handleUpdateHints(matchAsRecipient)} aria-label={`Cập nhật gợi ý cho ${u.name}`} className="mt-1 min-h-10 rounded-lg px-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50">
+                              {updatingHintsId === matchAsRecipient.id ? "Đang cập nhật…" : "Cập nhật gợi ý"}
+                            </button>
                           )}
                         </td>
                         <td className="py-3 px-4">

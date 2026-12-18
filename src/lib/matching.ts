@@ -10,12 +10,12 @@ export interface MatchingResult {
 /**
  * Pick 3 random distinct hints from a user's answers
  */
-function pick3RandomHints(user: IUser): string[] {
+export function pick3RandomHints(user: IUser, useDefaults = true): string[] {
   const validAnswers = (user.questions || []).filter(
     (q) => q.answer && q.answer.trim().length > 0
   );
 
-  if (validAnswers.length === 0) {
+  if (validAnswers.length === 0 && useDefaults) {
     return [
       `Sở thích: Thích những điều bất ngờ`,
       `Đặc điểm: Rất hào phóng và dễ thương`,

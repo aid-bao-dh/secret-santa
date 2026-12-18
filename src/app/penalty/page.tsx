@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import SnowEffect from "@/components/SnowEffect";
 import FairyLights from "@/components/FairyLights";
+import SantaBatchReveal from "@/components/SantaBatchReveal";
 
 const DEFAULT_PENALTIES = [
   "Santa's Shot – Uống 1 ly.",
@@ -145,6 +146,7 @@ export default function PenaltyPage() {
   const [selectedPenalty, setSelectedPenalty] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [activeTab, setActiveTab] = useState<"wheel" | "reveal">("wheel");
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -348,8 +350,10 @@ export default function PenaltyPage() {
   );
 
   useEffect(() => {
-    drawWheel(currentAngleRef.current);
-  }, [drawWheel]);
+    if (activeTab === "wheel") {
+      drawWheel(currentAngleRef.current);
+    }
+  }, [drawWheel, activeTab]);
 
   const spin = () => {
     if (isSpinning || penalties.length === 0) return;
@@ -414,10 +418,10 @@ export default function PenaltyPage() {
     requestAnimationFrame(animate);
   };
 
-  // Keyboard shortcut: Space to spin, F to toggle fullscreen
+  // Keyboard shortcut: Space to spin (wheel tab), F to toggle fullscreen
   const onShortcut = useEffectEvent((e: KeyboardEvent) => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-    if (e.code === "Space") {
+    if (e.code === "Space" && activeTab === "wheel") {
       e.preventDefault();
       if (selectedPenalty) {
         setSelectedPenalty(null);
@@ -480,7 +484,15 @@ export default function PenaltyPage() {
       <SnowEffect />
       <FairyLights />
 
-      <div className={`${isFullscreen ? "w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between" : "max-w-5xl mx-auto"} relative z-20`}>
+      <div
+        className={`${
+          activeTab === "reveal"
+            ? "w-full px-1 sm:px-4 mx-auto flex-1 flex flex-col"
+            : isFullscreen
+              ? "w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between"
+              : "max-w-5xl mx-auto"
+        } relative z-20`}
+      >
         {/* Top Header / Bar */}
         <div className="flex items-center justify-between mb-4 sm:mb-6 flex-wrap gap-2">
           {!isFullscreen ? (
@@ -566,7 +578,7 @@ export default function PenaltyPage() {
                 : "text-3xl sm:text-5xl text-red-700"
             }`}
           >
-            Santa Phán – You Spin! 🎯
+            {activeTab === "wheel" ? "Santa Phán – You Spin! 🎯" : "Lộ Diện Secret Santa 🎅"}
           </h1>
 
           <p
@@ -574,12 +586,56 @@ export default function PenaltyPage() {
               isFullscreen ? "text-stone-300" : "text-stone-600"
             }`}
           >
-            Vòng quay thử thách đêm tiệc dành cho các cặp đôi Secret Santa! Nhấn nút hoặc bấm phím{" "}
-            <kbd className="px-1.5 py-0.5 rounded bg-black/20 border border-white/20 font-mono text-xs">SPACE</kbd> để quay.
+            {activeTab === "wheel" ? (
+              <>
+                Vòng quay thử thách đêm tiệc dành cho các cặp đôi Secret Santa! Nhấn nút hoặc bấm phím{" "}
+                <kbd className="px-1.5 py-0.5 rounded bg-black/20 border border-white/20 font-mono text-xs">SPACE</kbd> để quay.
+              </>
+            ) : (
+              <>
+                Công bố danh tính Secret Santa theo từng đợt <strong>5 người / lần</strong> trên màn hình sự kiện!
+              </>
+            )}
           </p>
+
+          {/* Mode Switcher */}
+          <div className="mt-4 inline-flex p-1 rounded-2xl border shadow-xs bg-black/10 backdrop-blur-xs border-amber-400/30">
+            <button
+              onClick={() => setActiveTab("wheel")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer ${
+                activeTab === "wheel"
+                  ? "bg-red-600 text-white shadow-md"
+                  : isFullscreen
+                    ? "text-stone-300 hover:text-white"
+                    : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              🎯 Vòng Quay Thử Thách
+            </button>
+            <button
+              onClick={() => setActiveTab("reveal")}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer ${
+                activeTab === "reveal"
+                  ? "bg-emerald-600 text-white shadow-md"
+                  : isFullscreen
+                    ? "text-stone-300 hover:text-white"
+                    : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              🎅 Reveal Santa (5 người/lần)
+            </button>
+          </div>
         </div>
 
-        {/* Wheel & Controls Layout */}
+        {activeTab === "reveal" ? (
+          <SantaBatchReveal
+            isFullscreen={isFullscreen}
+            soundEnabled={soundEnabled}
+            onPlayFanfare={playWinFanfare}
+          />
+        ) : (
+          <>
+            {/* Wheel & Controls Layout */}
         <div
           className={`${
             isFullscreen
@@ -738,6 +794,8 @@ export default function PenaltyPage() {
               </div>
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
     </main>

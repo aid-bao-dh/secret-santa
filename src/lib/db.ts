@@ -411,6 +411,19 @@ export async function getMatchForRecipient(recipientEmail: string): Promise<IMat
   return matches.find((m) => m.recipientEmail.toLowerCase().trim() === cleanEmail) || null;
 }
 
+export async function updateMatchHints(match: IMatch, hints: string[]): Promise<boolean> {
+  if (await isMongoAvailable()) {
+    const result = await MatchModel.updateOne({ _id: match.id }, { $set: { hints } });
+    return result.matchedCount > 0;
+  }
+  const data = readLocalData();
+  const current = data.matches.find(({ id, matchedAt }) => id === match.id && matchedAt === match.matchedAt);
+  if (!current) return false;
+  current.hints = hints;
+  writeLocalData(data);
+  return true;
+}
+
 export async function saveMatches(matches: IMatch[]): Promise<void> {
   const useMongo = await isMongoAvailable();
   if (useMongo) {

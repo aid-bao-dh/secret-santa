@@ -124,6 +124,27 @@ try {
   assert.match(await (await get("/survey")).text(), /Đã hết hạn gửi câu trả lời khảo sát/);
   assert.match(await (await get("/")).text(), /href="\/survey"/);
   assert.equal((await post(match, {}, true)).status, 200);
+  const readMatches = async () => (await (await fetch(`${origin}/api/admin/data`, {
+    headers: { Authorization: `Bearer ${password}` },
+  })).json()).matches;
+  const beforeHints = await readMatches();
+  const targetMatch = beforeHints.find(({ recipientEmail }) => recipientEmail === credentials.email);
+  const hintParams = new URLSearchParams({ email: credentials.email, id: targetMatch.id });
+  const updateHints = (admin = true) => fetch(`${origin}${match}?${hintParams}`, {
+    method: "PATCH", headers: admin ? { Authorization: `Bearer ${password}` } : {},
+  });
+  assert.equal((await updateHints(false)).status, 401);
+  assert.equal((await updateHints()).status, 409);
+  assert.deepEqual(await readMatches(), beforeHints);
+  const lateUser = { email: "two@example.test", phoneLast4: "0034" };
+  assert.equal((await post(settings, { surveyDeadline: time(3_600_000) }, true)).status, 200);
+  assert.equal((await post(survey, { ...lateUser, questions: revised.questions, answers: ["Tím", "Cà phê"] })).status, 200);
+  assert.equal((await post(settings, { surveyDeadline: time(-7_200_000) }, true)).status, 200);
+  const hintsResponse = await updateHints();
+  assert.equal(hintsResponse.status, 200);
+  const { hints } = await hintsResponse.json();
+  assert.deepEqual(new Set(hints), new Set(["Màu yêu thích?: Tím", "Đồ uống?: Cà phê"]));
+  assert.deepEqual(await readMatches(), beforeHints.map((item) => item.id === targetMatch.id ? { ...item, hints } : item));
   assert.equal((await post(reveal, credentials)).status, 403);
   assert.equal((await post(settings, { revealDate: time(-3_600_000) }, true)).status, 200);
   const result = await (await post(reveal, { email: "two@example.test", phoneLast4: "0034" })).json();
@@ -157,6 +178,7 @@ try {
   assert.deepEqual(updated.giftRecipient.questions.map(({ answer }) => answer), ["Xanh", "Trà"]);
   const ownReveal = await (await post(reveal, { ...credentials, phoneLast4: profile.phoneLast4 })).json();
   assert.equal(ownReveal.wasViewedBefore, true);
+  assert.deepEqual(ownReveal.santaHints, hints);
   assert.equal((await edit({ avatar: "" })).status, 200);
   const deletedMatches = await fetch(`${origin}${match}`, { method: "DELETE", headers: { Authorization: `Bearer ${password}` } });
   assert.equal(deletedMatches.status, 200);
